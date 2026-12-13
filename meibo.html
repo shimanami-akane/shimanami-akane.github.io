@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>宿泊者名簿 / Guest Registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 12/13 見本（今まで使っていた名簿ページ）の見た目に合わせた：白地・写真の角丸・細い大きな宿名・うすいベージュの枠に左の線・丸いボタン */
+:root{--ink:#141414;--text:#3b3b3b;--sub:#767676;--mute:#9a9a9a;--soft:#f7f6f3;--field:#f4f3f0;--line:rgba(20,20,20,.12);--edge:rgba(20,20,20,.2);--red:#b8503f}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans",system-ui,sans-serif;font-weight:400;font-size:16px;line-height:1.9;color:var(--text);background:#fff;-webkit-font-smoothing:antialiased}
+.card{max-width:720px;margin:0 auto;padding:0 24px 96px}
+.head{position:relative;padding:88px 0 48px;text-align:center;color:var(--ink)}
+/* 言語：右上の小さな丸いボタン → 押すと5つ出る */
+.lang{position:absolute;top:14px;right:0;z-index:5}
+.lang>button{font-family:Inter,system-ui,sans-serif;font-size:11px;letter-spacing:.1em;color:var(--sub);background:none;border:1px solid transparent;border-radius:999px;padding:5px 11px;line-height:1;cursor:pointer}
+.lang>button::after{content:" ▾";font-size:9px}
+.lang .menu{position:absolute;right:0;top:28px;display:none;flex-direction:column;gap:4px;padding:6px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:2px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.lang.open .menu{display:flex}
+.lang .menu button{font:inherit;font-size:12px;letter-spacing:.06em;line-height:1;padding:10px 14px;border:0;border-radius:2px;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap;text-align:left}
+.lang .menu button.on{background:var(--ink);color:#fff}
+.hero{margin:0 0 14px;border-radius:8px;overflow:hidden;background:var(--soft);aspect-ratio:3/2}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+h1{font-family:Inter,"Noto Sans JP",system-ui,sans-serif;font-weight:300;font-size:clamp(30px,7.5vw,40px);letter-spacing:.1em;line-height:1.35;margin:22px 0 0}
+.ttl{font-size:15px;font-weight:500;letter-spacing:.24em;margin-top:14px;line-height:1.5}
+.lead{font-size:13px;color:var(--sub);letter-spacing:.06em;margin:20px 0 0;line-height:2}
+.body{border-top:1px solid var(--line);padding-top:36px}
+/* 説明の枠（うすいベージュ・左に少し太い線） */
+.note{background:var(--soft);border:1px solid var(--line);border-left:3px solid var(--edge);border-radius:2px;padding:16px;margin:0 0 16px;font-size:14px;line-height:1.9}
+.note .ic{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:4px;color:var(--text)}
+.note a,.note .lk{color:var(--ink);font-weight:700;text-decoration:underline;cursor:pointer}
+.priv{display:block;margin-top:8px;color:var(--sub)}
+.preview{background:#fff8dc;border:1px solid #eadc9a;color:#6b5600;padding:8px 12px;font-size:12.5px;margin:0 0 16px}
+/* 騒音 */
+.noise{font-size:16px}
+.noise h6{font-size:16px;font-weight:700;color:var(--ink);margin:0 0 8px;line-height:1.2}
+.noise .s{font-size:14px;letter-spacing:.06em;line-height:2;margin:0 0 8px}
+.noise .m{color:var(--sub)}
+.noise ul{font-size:14px;letter-spacing:.06em;line-height:2;margin:4px 0 8px;padding-left:16px}
+.evict{font-size:14px;font-weight:700;color:var(--red);padding:8px;border-radius:6px;margin:0 0 16px;line-height:1.9}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:0 0 4px;line-height:1.9;cursor:pointer}
+.chk input{flex:none;width:16px;height:16px;margin:7px 0 0;accent-color:var(--ink)}
+.chk.red{color:var(--red)}
+.chk.small{font-size:14px}
+.chk.small input{margin-top:5px}
+.cancelMsg{margin:0 0 16px}
+/* 丸いボタン */
+.pill{display:block;width:100%;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;font:inherit;font-size:16px;letter-spacing:.1em;line-height:1.5;padding:6px 12px;cursor:pointer}
+.pill.lg{font-size:20px;padding:8px 16px;line-height:1.5}
+.pill.lg svg{width:18px;height:18px;vertical-align:-2px;margin-right:6px}
+.pill:disabled{opacity:.35;cursor:default}
+/* 区切りの見出し（小さな絵・題・英字） */
+.sec{display:flex;justify-content:center;align-items:flex-start;gap:11px;margin:48px 0 22px}
+.sec svg{width:17px;height:17px;margin-top:11px;color:var(--mute);flex:none}
+.sec .t{font-size:21.7px;font-weight:300;letter-spacing:.16em;color:var(--ink);line-height:1.7}
+.sec .en{font-family:Inter,system-ui,sans-serif;font-size:10px;letter-spacing:.28em;color:var(--mute);line-height:1.9;margin-top:3px;text-transform:uppercase}
+/* 入力欄 */
+label.f{display:block;margin:0 0 8px;line-height:1.9}
+.req::after{content:" *";color:var(--red)}
+.fld{margin-bottom:16px}
+.row{display:flex;gap:8px;margin-bottom:8px}.row>div{flex:1;min-width:0}
+input[type=text],input[type=tel],input[type=email],input[type=number],input[type=date],input[type=search],select{display:block;width:100%;font:inherit;font-size:16px;line-height:1.5;color:var(--ink);background:var(--field);border:1px solid var(--edge);border-radius:2px;padding:6px 12px;min-height:38px;-webkit-appearance:none;appearance:none}
+select{padding-right:36px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center}
+input:focus,select:focus{outline:none;border-color:var(--ink);background-color:#fff}
+input::placeholder{color:var(--mute)}
+input[type=file]{font-size:14px;width:100%}
+.other{margin-top:8px}
+.hint{font-size:14px;color:var(--sub);margin:4px 0 0;line-height:1.9}
+.hint.red{color:var(--red)}
+.redNote{color:var(--red);font-size:14px;margin-top:4px;line-height:1.9}
+.redNote b{font-weight:700}
+.redNote ul{margin:4px 0 0;padding-left:20px}
+.small{font-size:14px;color:var(--sub);letter-spacing:.06em;line-height:2;margin:0 0 16px}
+/* 宿泊者ごとの枠 */
+.person{background:var(--soft);border:1px solid var(--line);border-radius:2px;padding:18px;margin:0 0 12px}
+.person .pn{font-size:13px;font-weight:500;letter-spacing:.1em;color:var(--ink);margin:0 0 14px;line-height:1.9}
+.person label.f{font-size:14px;margin-bottom:8px}
+.person .fld{margin-bottom:4px}
+.person input[type=text],.person input[type=tel],.person input[type=email],.person input[type=number],.person input[type=search],.person select{font-size:14px;padding:4px 8px;min-height:31px}
+.person select{padding-right:32px;background-position:right 8px center}
+.person .natQ{margin-bottom:4px}
+.person .note{padding:4px 8px;margin:4px 0 4px}
+/* 注意の枠・まちがいの枠 */
+.warnBox{background:var(--soft);border:1px solid var(--line);border-left:2px solid var(--ink);padding:14px 18px;font-size:13px;line-height:1.9;margin:0 0 8px}
+.errBox{background:var(--soft);border:1px solid var(--line);border-left:2px solid var(--red);padding:14px 18px;font-size:13.5px;font-weight:500;color:var(--red);line-height:1.9;margin:0 0 16px}
+.parkCard{border:1px solid var(--line);border-radius:6px;margin:0 0 16px;overflow:hidden}
+.parkCard .h{background:var(--soft);padding:8px 16px;font-weight:700;color:var(--ink)}
+.parkCard .b{padding:16px;font-size:14px;line-height:1.9}
+.parkCard .b p{margin:0 0 8px}
+.err{color:var(--red);font-size:14px;margin-top:14px;white-space:pre-line}
+.foot{font-size:14px;color:var(--sub);letter-spacing:.06em;line-height:2;text-align:center;margin:12px 0 16px}
+.box{margin:0 0 16px}
+.done{text-align:center;padding:40px 0}
+.done .ok{width:56px;height:56px;border-radius:50%;border:1px solid var(--ink);margin:0 auto 20px;display:flex;align-items:center;justify-content:center}
+.done .big{font-family:Inter,"Noto Sans JP",sans-serif;font-weight:300;font-size:26px;letter-spacing:.12em;color:var(--ink);margin-bottom:16px}
+.done a{color:var(--ink)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="head">
+    <div class="lang" id="lang"><button type="button" id="langBtn">JA</button><div class="menu" id="langs"></div></div>
+    <figure class="hero"><img id="heroImg" alt=""></figure>
+    <h1 id="innName">&nbsp;</h1>
+    <div class="ttl" data-ja="宿泊者名簿" data-en="Guest Registration"></div>
+    <p class="lead" data-ja="ご宿泊に必要な情報をご記入ください" data-en="Please fill in the details we need for your stay"></p>
+  </div>
+
+  <div class="body">
+    <div class="preview hide" id="preview" data-ja="見本の表示です（まだつながっていません）。送っても届きません。" data-en="Preview only — not connected yet. Nothing will be sent."></div>
+    <div class="note" id="lawBox">
+      <svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="7"/><path d="M8 7v4.5M8 4.6v.1" stroke-linecap="round"/></svg><span id="law"></span>
+      <span class="lk" id="privLink" data-ja="個人情報の取り扱いについて" data-en="How we handle your personal data"></span>
+      <span class="priv hide" id="priv" data-ja="いただいた情報は、法律で決められた期間、宿で大切に保管します。宿の運営と、もしものときのご連絡のほかには使いません。ご本人から見たい・直したいとお申し出があれば対応します。" data-en="We keep your information safely at the inn for the period the law requires, and use it only to run the inn and to contact you in an emergency. You may ask us to show or correct it at any time."></span>
+    </div>
+
+    <div id="loading" class="note box" data-ja="読み込んでいます…" data-en="Loading…"></div>
+    <div id="bad" class="note box hide" data-ja="このページは開けませんでした。お送りしたメッセージのリンクから、もう一度開いてください。わからないときは 090-5423-4321 までご連絡ください。" data-en="We could not open this page. Please use the link in our message again, or call us at +81-90-5423-4321."></div>
+    <div id="already" class="note box hide" data-ja="名簿はもう届いています。ありがとうございます。直したいところがあれば、もう一度送ってください（新しいほうを使います）。" data-en="We have already received your registration — thank you. If you need to fix something, you can send it again (we will use the newest one)."></div>
+
+    <!-- 1段目：騒音のお願い（了承を選ぶと「次へ」が出る → 押すとこの枠は消えて2段目が出る） -->
+    <section id="step1" class="note noise hide">
+      <h6 data-ja="騒音について — 必ずお読みください" data-en="About noise — please read carefully"></h6>
+      <p class="s"><span data-ja="まわりは住宅街です。音や声の大きさに、どうぞお気をつけください。" data-en="The house is in a residential area. Please be mindful of noise."></span><br><span class="m" data-ja="※ふつうの声でのお話なら、夜でも気にせずお過ごしいただけます。" data-en="* Normal conversation is fine, even at night."></span></p>
+      <ul><li data-ja="イベント・パーティーでのご利用　不可" data-en="Events and parties: not allowed"></li></ul>
+      <div class="evict" data-ja="ご近所や警察から苦情があったときは、時間にかかわらず、すぐにご退去いただきます（返金はありません）" data-en="If we receive a complaint from the neighbors or the police, you will be asked to leave immediately at any hour (no refund)"></div>
+      <label class="chk"><input type="radio" name="noise" value="yes"><span data-ja="上の騒音のルールを了承しました" data-en="I agree to the noise rules above"></span></label>
+      <label class="chk red"><input type="radio" name="noise" value="no"><span data-ja="了承できないので、キャンセルを考えます（ご予約のときのキャンセル条件をご確認ください）" data-en="I cannot agree and will consider cancelling (please check the cancellation terms of your booking)"></span></label>
+      <div id="nextWrap" class="hide" style="margin-top:16px"><button type="button" class="pill" id="next" data-ja="次へ ▶" data-en="Next ▶"></button></div>
+    </section>
+    <div id="noiseNo" class="errBox cancelMsg hide" data-ja="申し訳ありませんが、了承いただけない場合はお泊まりいただけません。キャンセルの条件は、ご予約いただいたサイトの予約の画面でご確認ください。" data-en="We are sorry, but we cannot accept your stay without your agreement. Please check the cancellation terms on the site where you booked."></div>
+
+    <!-- 2段目：名簿 -->
+    <form id="step2" class="hide" novalidate>
+      <div class="sec"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M10.85 8.15a.5.5 0 0 1 0 .7l-3 3a.5.5 0 0 1-.7 0l-1.5-1.5a.5.5 0 1 1 .7-.7l1.15 1.14 2.65-2.64a.5.5 0 0 1 .7 0z"/><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/></svg><div><div class="t" data-ja="宿泊情報" data-en="Your stay"></div><div class="en">Stay details</div></div></div>
+      <div class="row">
+        <div><label class="f req" data-ja="チェックイン日" data-en="Check-in date"></label><input type="date" id="ciDate"></div>
+        <div><label class="f req" data-ja="チェックイン時間" data-en="Check-in time"></label><select id="ciTime"></select></div>
+      </div>
+      <div class="row">
+        <div><label class="f req" data-ja="チェックアウト日" data-en="Check-out date"></label><input type="date" id="coDate"></div>
+        <div><label class="f req" data-ja="チェックアウト時間" data-en="Check-out time"></label><select id="coTime"></select>
+          <div class="redNote" id="lateNote"></div></div>
+      </div>
+      <div class="fld" style="margin-top:8px">
+        <label class="f req" data-ja="宿泊人数" data-en="Number of guests"></label><input type="number" id="people" min="1" inputmode="numeric">
+        <div class="hint red" data-ja="※未就学児（小学校に上がる前のお子さま）は入れずに数えてください。未就学児は下の欄にお書きください。" data-en="* Please do not count preschool children here. Enter them in the next field."></div>
+      </div>
+      <div class="fld">
+        <label class="f" data-ja="未就学児（小学校入学前）" data-en="Preschool children"></label><input type="number" id="kids" min="0" value="0" inputmode="numeric">
+      </div>
+      <div class="fld">
+        <label class="f req" data-ja="どこのサイトから予約しましたか？" data-en="Where did you book?"></label>
+        <select id="site"></select>
+        <input type="text" id="siteOther" class="other hide" data-ph-ja="サイトの名前" data-ph-en="Name of the site">
+      </div>
+      <div class="fld">
+        <label class="f req" data-ja="メンバー構成" data-en="Your group"></label>
+        <select id="group"></select>
+      </div>
+      <div id="bedsBox" class="fld hide">
+        <label class="f req" data-ja="ベッドの数（2名でのご宿泊のとき）" data-en="Number of beds (for 2 guests)"></label>
+        <select id="beds"><option value="" data-ja="--" data-en="--"></option><option value="1" data-ja="1台（ご一緒に）" data-en="1 bed (shared)"></option><option value="2" data-ja="2台" data-en="2 beds"></option></select>
+      </div>
+
+      <div class="sec"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-5.78 6A2.24 2.24 0 0 1 5 13c0-1.36.68-2.76 1.94-3.73A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.22zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg><div><div class="t" data-ja="宿泊者情報" data-en="Guests"></div><div class="en">Guests</div></div></div>
+      <p class="small" data-ja="法律で、お泊まりになる方全員の記入が必要です。人数に合わせて記入欄が出ます。" data-en="By law, every guest must be registered. A form appears for each guest."></p>
+      <div id="guests"></div>
+
+      <div class="sec"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8.7 1.3a1 1 0 0 0-1.4 0L.65 7.94a.5.5 0 0 0 .7.7L2 8V14.5a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5V8l.65.65a.5.5 0 0 0 .7-.7L13 5.59V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.09L8.7 1.3z"/></svg><div><div class="t" data-ja="施設利用情報" data-en="Getting here"></div><div class="en">Facility</div></div></div>
+      <div class="fld">
+        <label class="f req" style="font-weight:700" data-ja="交通手段をお選びください" data-en="How will you get here?"></label>
+        <select id="transport"></select>
+        <input type="text" id="transportOther" class="other hide" data-ph-ja="交通手段" data-ph-en="Means of transport">
+      </div>
+      <div id="taxiBox" class="fld hide">
+        <div class="warnBox"><span style="color:var(--red)">▲</span> <span data-ja="タクシーでお越しのときは、運転手さんにお伝えください：「宿の駐車場に入って向きを変えるのはかまいませんが、ご近所の家の駐車場には決して入らないでください。」乗り降りのときも、ご近所の駐車場に入らないよう、運転手さんへのお声がけをお願いします。" data-en="If you come by taxi, please tell the driver: “You may use the inn's parking to turn around, but never enter the neighbors' parking spaces.” Please remind the driver of this when getting in and out as well."></span></div>
+        <label class="chk small"><input type="checkbox" id="taxiOk"><span class="req" data-ja="上の内容をわかったうえで、タクシーの運転手さんに伝えます" data-en="I understand and will tell the taxi driver"></span></label>
+      </div>
+      <div id="carBox" class="hide">
+        <div class="fld">
+          <label class="f req" data-ja="お車は何台でお越しになりますか？" data-en="How many cars will you bring?"></label>
+          <select id="cars"></select>
+        </div>
+        <div id="carOver" class="errBox hide"></div>
+        <div class="parkCard"><div class="h"><span style="font-weight:400">Ⓟ</span> <span data-ja="駐車場のご案内" data-en="Parking"></span></div><div class="b" id="parkInfo"></div></div>
+        <div id="paidBox" class="fld hide">
+          <label class="f req" data-ja="近くの有料駐車場（コインパーキング）を使いますか" data-en="Will you use a nearby paid (coin) parking lot?"></label>
+          <select id="paidPark"><option value="" data-ja="--" data-en="--"></option><option value="0" data-ja="利用しない" data-en="No"></option><option value="1" data-ja="1台利用" data-en="1 car"></option><option value="2" data-ja="2台利用" data-en="2 cars"></option></select>
+          <div id="coinBox" class="hide" style="margin-top:8px"><label class="chk small"><input type="checkbox" id="coinOk"><span class="req" data-ja="有料駐車場の料金は、自分で支払うことを了承します" data-en="I understand that I pay the parking fee myself"></span></label></div>
+        </div>
+        <label class="chk small fld"><input type="checkbox" id="parkOk"><span class="req" data-ja="となりのお宅の駐車場には決して入りません。駐車場の区切りを必ず確かめます。" data-en="I will never enter the neighbors' parking spaces, and will check the parking boundaries."></span></label>
+      </div>
+      <div id="bbqSec" class="fld hide">
+        <label class="f req" data-ja="BBQ セットを使いますか" data-en="Will you use the BBQ set?"></label>
+        <label class="chk"><input type="radio" name="bbq" value="no"><span data-ja="使わない" data-en="No"></span></label>
+        <label class="chk"><input type="radio" name="bbq" value="yes"><span data-ja="使う" data-en="Yes"></span></label>
+        <div id="bbqBox" class="hide" style="margin-top:8px">
+          <p class="small" style="margin-bottom:8px" data-ja="使うときは、次の5つをお守りください（すべてにチェック）。" data-en="If you use it, please follow these 5 rules (check them all)."></p>
+          <label class="chk small"><input type="checkbox" class="bbqR"><span data-ja="決められた場所だけで行います" data-en="I will use it only in the designated area"></span></label>
+          <label class="chk small"><input type="checkbox" class="bbqR"><span data-ja="22時までに終え、まわりの方に聞こえる大きな声はひかえます" data-en="I will finish by 22:00 and keep voices down"></span></label>
+          <label class="chk small"><input type="checkbox" class="bbqR"><span data-ja="炭と火は、最後まで完全に消します" data-en="I will fully put out the charcoal and fire"></span></label>
+          <label class="chk small"><input type="checkbox" class="bbqR"><span data-ja="使った道具は洗って、もとの場所に戻します" data-en="I will wash the tools and put them back"></span></label>
+          <label class="chk small"><input type="checkbox" class="bbqR"><span data-ja="ゴミは分けて、決められた場所に出します" data-en="I will sort the garbage and leave it in the right place"></span></label>
+        </div>
+      </div>
+
+      <div class="sec"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5zm0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5z"/><path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2zm0 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3z"/></svg><div><div class="t" data-ja="アンケート" data-en="Survey"></div><div class="en">Survey</div></div></div>
+      <div class="fld">
+        <label class="f" data-ja="旅の目的は何でしょうか" data-en="What is the purpose of your trip?"></label>
+        <select id="purpose"></select>
+        <input type="text" id="purposeOther" class="other hide" data-ph-ja="旅の目的" data-ph-en="Purpose">
+      </div>
+      <div class="row">
+        <div><label class="f" data-ja="前泊地" data-en="Previous night's stay"></label><input type="text" id="before"></div>
+        <div><label class="f" data-ja="後泊地" data-en="Next night's stay"></label><input type="text" id="after"></div>
+      </div>
+
+      <div class="sec"><svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M1.89.51a1.75 1.75 0 0 1 2.62.16L6.3 2.98c.33.42.45.97.32 1.49l-.55 2.18a.68.68 0 0 0 .18.64l2.46 2.46a.68.68 0 0 0 .64.18l2.18-.55a1.75 1.75 0 0 1 1.5.32l2.3 1.79c.83.64.9 1.86.16 2.6l-1.03 1.03c-.74.74-1.84 1.06-2.87.7a18.6 18.6 0 0 1-7-4.42 18.6 18.6 0 0 1-4.42-7c-.36-1.03-.04-2.13.7-2.87L1.88.51z"/></svg><div><div class="t" data-ja="緊急連絡先" data-en="Emergency contact"></div><div class="en">Emergency</div></div></div>
+      <p class="small" data-ja="代表の方とは別の方の連絡先をお書きください（必須）" data-en="Please give a contact other than the lead guest (required)"></p>
+      <div class="fld">
+        <label class="f req" data-ja="緊急連絡先 氏名" data-en="Emergency contact name"></label><input type="text" id="emName">
+      </div>
+      <div class="fld">
+        <label class="f req" data-ja="緊急連絡先 電話番号（ご同行の方の番号）" data-en="Emergency contact phone (someone travelling with you)"></label><input type="tel" id="emTel">
+        <div class="hint" data-ja="ご滞在のあいだにつながる番号をお願いします。ご一緒に来られる方の携帯電話がいちばん確かです（ご自宅の固定電話などは避けてください）。" data-en="Please give a number we can reach during your stay — ideally the mobile phone of someone travelling with you (not a home landline)."></div>
+      </div>
+
+      <div id="mailSec" class="hide">
+        <div class="fld">
+          <p class="small" style="margin-bottom:4px" data-ja="【任意】宿からのお得な情報（キャンペーンなど）をメールで受け取る（いつでも止められます）" data-en="[Optional] Receive offers and campaigns from the inn by email (you can stop anytime)"></p>
+          <label class="chk"><input type="radio" name="ads" value="yes"><span data-ja="受け取る" data-en="Yes"></span></label>
+          <label class="chk"><input type="radio" name="ads" value="no"><span data-ja="受け取らない" data-en="No"></span></label>
+        </div>
+        <div class="fld">
+          <p class="small" style="margin-bottom:4px" data-ja="【任意】宿からのお知らせ（次のご予約のご案内など）をメールで受け取る（いつでも止められます）" data-en="[Optional] Receive news from the inn (such as booking offers) by email (you can stop anytime)"></p>
+          <label class="chk"><input type="radio" name="news" value="yes"><span data-ja="受け取る" data-en="Yes"></span></label>
+          <label class="chk"><input type="radio" name="news" value="no"><span data-ja="受け取らない" data-en="No"></span></label>
+        </div>
+      </div>
+
+      <div style="margin-top:24px"><button class="pill lg" id="send"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M15.85.15a.5.5 0 0 1 .11.54l-5.82 14.55a.75.75 0 0 1-1.38.04L6.47 9.53 1.22 7.24a.75.75 0 0 1 .04-1.38L15.31.04a.5.5 0 0 1 .54.11zM7.53 9.18l1.98 4.36 4.48-11.2-6.46 6.84zm5.75-7.6L2.46 6.03l4.37 1.99 6.45-6.44z"/></svg><span data-ja="送信する" data-en="Submit"></span></button></div>
+      <p class="foot" id="footNote"></p>
+      <div class="err" id="err"></div>
+    </form>
+
+    <div id="sending" class="done hide"><div class="big" data-ja="送信しています" data-en="Sending"></div><div class="small" data-ja="写真があると少し時間がかかります。このままお待ちください。" data-en="This may take a moment if photos are attached. Please wait."></div></div>
+    <div id="thanks" class="done hide">
+      <div class="ok"><svg width="26" height="26" viewBox="0 0 16 16" fill="none" stroke="#141414" stroke-width="1.2"><path d="M3.5 8.5l3 3 6-7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="big" data-ja="ありがとうございました" data-en="Thank you"></div>
+      <p id="thanksMsg"></p>
+      <p><a id="guideLink" href="#" data-ja="ご滞在のご案内を見る" data-en="See your stay guide"></a></p>
+    </div>
+  </div>
+</div>
+
+<template id="gTpl">
+  <div class="person">
+    <div class="pn"></div>
+    <div class="fld"><label class="f req" data-ja="氏名（フルネーム）" data-en="Full name"></label><input type="text" class="name" autocomplete="name"></div>
+    <div class="fld"><label class="f req" data-ja="国籍" data-en="Nationality"></label>
+      <input type="search" class="natQ" data-ph-ja="国名を検索" data-ph-en="Search country">
+      <select class="nat"></select>
+      <div class="natOther hide" style="margin-top:4px"><input type="text" class="natText" data-ph-ja="国名をお書きください" data-ph-en="Please type the country"></div>
+    </div>
+    <div class="fld"><label class="f req" data-ja="住所" data-en="Home address"></label><input type="text" class="address" autocomplete="street-address"></div>
+    <div class="fld"><label class="f req" data-ja="年齢" data-en="Age"></label><input type="number" class="age" min="0" max="120" inputmode="numeric"></div>
+    <div class="fld"><label class="f req" data-ja="性別" data-en="Gender"></label><select class="sex"><option value="" data-ja="--" data-en="--"></option><option value="男性" data-ja="男性" data-en="Male"></option><option value="女性" data-ja="女性" data-en="Female"></option><option value="その他" data-ja="その他" data-en="Other"></option><option value="回答しない" data-ja="回答しない" data-en="Prefer not to say"></option></select></div>
+    <div class="fld"><label class="f telL" data-ja="電話番号（滞在中に連絡の取れるもの）" data-en="Phone (reachable during your stay)"></label><input type="tel" class="tel" autocomplete="tel"></div>
+    <div class="fld"><label class="f mailL" data-ja="メールアドレス" data-en="Email"></label><input type="email" class="email" autocomplete="email">
+      <div class="hint optNote" data-ja="2人目からの電話・メールは、代表の方と同じなら空けたままで大丈夫です。" data-en="From the 2nd guest, phone and email may be left empty if the same as the lead guest."></div></div>
+    <div class="fld jobBox"><label class="f req" data-ja="職業" data-en="Occupation"></label><input type="text" class="job"></div>
+    <div class="passBox hide">
+      <div class="note" data-ja="※ 外国籍の方は、旅券番号の入力とパスポートの写真が必要です。写真がうまく送れないときは、ご予約のサイト（Airbnb・Booking.com など）のメッセージで宿に写真をお送りください。名簿はそのまま送信して大丈夫です。" data-en="* Guests of foreign nationality need to enter a passport number and add a photo of the passport. If the photo fails to upload, please send it to us through the messages of your booking site (Airbnb, Booking.com, etc.). You can still submit this form."></div>
+      <div class="fld"><label class="f req" data-ja="旅券番号" data-en="Passport number"></label><input type="text" class="pass" autocapitalize="characters"></div>
+      <div class="fld"><label class="f req" data-ja="パスポート写真（アップロード）" data-en="Passport photo (upload)"></label><input type="file" class="photo" accept="image/*"></div>
+    </div>
+  </div>
+</template>
+
+<script>
+// ---- 宿ごとに変えるのはこの2つだけ ----
+const INN0 = 'akane';  // 'akane' または 'kakurega'
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzknUKPYitNxEPRVZcwKatP22-Y7M-wB3ERWACHyh7GHlDhH88rlcDzyA2rkguewTVD/exec';    // 「しまなみのお宿 宿泊者案内」のウェブアプリの URL（まだ空＝見本の表示）
+// --------------------------------------
+// 12/13 見本（今までの名簿ページ）では、茜には BBQ・有料駐車場・ベッドの数・メール2つ が出ていなかったので、出さないことにした。
+// 出したくなったら、この宿の EXTRA を true にする（ページの中身と GAS の受け取りは残してある）
+const EXTRA = { akane: false, kakurega: false };
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const T0 = q.get('t') || '';
+const INN = (!GAS_URL && q.get('inn') === 'kakurega') ? 'kakurega' : INN0;   // 見本のときだけ ?inn=kakurega で切り替えて見られる
+const PHOTO = { akane: 'bed-gold.jpg', kakurega: 'bedroom-sea.jpg' };
+// 言語ボタンは5つ。韓国語・中国語は今は英語を出す（訳すか消すかは本人が決める）
+const LANGS = [['ja','日本語','JA'],['en','EN','EN'],['ko','한국어','KO'],['zh','中文','ZH'],['tw','繁體中文','TW']];
+let LANG = LANGS.some(x => x[0] === q.get('lang')) ? q.get('lang') : 'ja', INFO = null;
+const TL = () => LANG === 'ja' ? 'ja' : 'en';
+const L = (ja, en) => TL() === 'ja' ? ja : en;
+const SHOW = () => !!EXTRA[INN];
+
+// 国籍（日本語の名前で表に書く）。見本の並び
+const COUNTRIES = [['日本','Japan'],['韓国','South Korea'],['台湾','Taiwan'],['香港','Hong Kong'],['中国','China'],['タイ','Thailand'],['シンガポール','Singapore'],
+ ['マレーシア','Malaysia'],['インドネシア','Indonesia'],['フィリピン','Philippines'],['ベトナム','Vietnam'],['インド','India'],['英国','United Kingdom'],['ドイツ','Germany'],
+ ['フランス','France'],['イタリア','Italy'],['スペイン','Spain'],['ロシア','Russia'],['米国','United States'],['カナダ','Canada'],['オーストラリア','Australia']];
+const SITES = [['Airbnb','Airbnb'],['Booking.com','Booking.com'],['楽天トラベル','Rakuten Travel'],['じゃらん','Jalan'],['Agoda','Agoda'],['VRBO','VRBO'],['Trip.com','Trip.com'],['自社公式ウェブサイト','Our official website'],['直接予約','Direct booking'],['その他','Other']];
+const GROUPS = [['ファミリー利用','Family'],['カップル・夫婦','Couple'],['親族同士','Relatives'],['友人同士','Friends'],['サークル・団体・グループ','Club / group'],['ビジネス利用','Business'],['一人利用','Solo']];
+const TRANS = [['車','Car'],['公共交通機関','Public transport'],['タクシー','Taxi'],['徒歩','On foot'],['その他','Other']];
+const PURPOSES = [['出張','Business trip'],['宮島','Miyajima'],['原爆ドーム','Atomic Bomb Dome'],['広島市内観光','Hiroshima city sightseeing'],['呉観光','Kure sightseeing'],['大和ミュージアム','Yamato Museum'],
+ ['しまなみ海道','Shimanami Kaido'],['尾道観光','Onomichi sightseeing'],['サイクリング','Cycling'],['中国地方観光','Chugoku region sightseeing'],['中四国観光','Chugoku & Shikoku sightseeing'],['その他','Other']];
+// 宿ごとの駐車場の案内・チェックアウトの注意（案内ページと同じ中身）
+const PARK = {
+  akane: { ja: ['お車は3台まで止められます。','1台目：宿のガレージ（高さ210cmまで）<br>2台目・3台目：半田駐車場（歩いて1分・8番と11番）','4台以上は止められません。乗り合わせてお越しください。'],
+           en: ['Up to 3 cars can be parked.','Car 1: the garage at the house (up to 210 cm high)<br>Cars 2 and 3: Handa parking lot (1 min walk, spaces 8 and 11)','We cannot take 4 or more cars. Please share cars.'] },
+  kakurega: { ja: ['お車は2台まで止められます。','3台以上は止められません。乗り合わせてお越しください。'], en: ['Up to 2 cars can be parked.','We cannot take 3 or more cars. Please share cars.'] } };
+const LATE = { akane: { ja: ['10:00 を過ぎないようお気をつけください', ['10:10 を過ぎると、10分ごとに 1,000円をいただきます。','お荷物をまとめる時間も見て、早めのご準備をお願いします。']],
+                        en: ['Please do not stay past 10:00', ['After 10:10, a fee of 1,000 yen applies for every 10 minutes.','Please leave time to pack your things.']] } };
+
+const opts = (sel, list) => { const keep = sel.value; sel.innerHTML = '<option value="">--</option>' + list.map(x => '<option value="' + x[0] + '">' + (TL()==='ja' ? x[0] : x[1]) + '</option>').join(''); sel.value = keep; };
+function hhmm(from, to){ const a = [], f = s => +s.split(':')[0]*60 + +s.split(':')[1]; for (let m = f(from); m <= f(to); m += 30) a.push(Math.floor(m/60) + ':' + String(m%60).padStart(2,'0')); return a; }
+
+function setLang(l){
+  LANG = l; document.documentElement.lang = TL();
+  document.querySelectorAll('[data-ja]').forEach(e => e.textContent = e.dataset[TL()]);
+  document.querySelectorAll('[data-ph-ja]').forEach(e => e.placeholder = e.dataset['ph' + (TL()==='ja' ? 'Ja' : 'En')]);
+  document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
+  $('langBtn').textContent = (LANGS.find(x => x[0] === l) || LANGS[0])[2];
+  if (INFO) render();
+}
+function render(){
+  $('innName').textContent = L(INFO.innName, INFO.innEn);
+  const minpaku = INFO.law === '住宅宿泊事業';
+  $('law').textContent = L(
+    'このページは、' + (minpaku ? '住宅宿泊事業法 第8条' : '旅館業法 第6条') + 'にもとづいて、宿が宿泊者名簿をつくるためのものです。ご記入の内容は宿泊者の管理のためだけに使い、ほかの人や会社に渡すことはありません。',
+    'This form is used by the inn to keep the guest register required under Japanese law (' + (minpaku ? 'Private Lodging Business Act, Article 8' : 'Inns and Hotels Act, Article 6') + '). Your information is used only to manage guests and is never given to third parties.');
+  $('footNote').textContent = L('ご記入の内容は、' + (minpaku ? '住宅宿泊事業法' : '旅館業法') + 'にもとづく宿泊者名簿として保管します。', 'Your information will be kept as the guest register required by law.');
+  opts($('site'), INN === 'kakurega' ? SITES.slice(0, 3).concat([['楽天oyado','Rakuten oyado']], SITES.slice(3)) : SITES);
+  opts($('group'), GROUPS); opts($('transport'), TRANS); opts($('purpose'), PURPOSES);
+  const keepCars = $('cars').value;
+  $('cars').innerHTML = '<option value="">--</option>' + Array.from({length: INFO.maxCars}, (_, i) => '<option value="' + (i+1) + '">' + (i+1) + L('台',' car' + (i ? 's' : '')) + '</option>').join('') + '<option value="over">' + (INFO.maxCars+1) + L('台以上',' or more') + '</option>';
+  $('cars').value = keepCars;
+  $('carOver').textContent = L('申し訳ありませんが、' + (INFO.maxCars+1) + '台以上は止められません。乗り合わせてお越しください。', 'Sorry, we cannot take ' + (INFO.maxCars+1) + ' or more cars. Please share cars.');
+  const pk = PARK[INN] || PARK.akane;
+  $('parkInfo').innerHTML = pk[TL()].map(s => '<p>' + s + '</p>').join('');
+  const lt = LATE[INN];
+  $('lateNote').innerHTML = lt ? '<b>' + lt[TL()][0] + '</b><ul>' + lt[TL()][1].map(s => '<li>' + s + '</li>').join('') + '</ul>' : '';
+  document.querySelectorAll('.person').forEach((c, i) => {
+    const adults = +$('people').value || 1;
+    c.querySelector('.pn').textContent = L('宿泊者' + (i+1) + (i === 0 ? ' （代表者）' : i >= adults ? ' （未就学児）' : ''), 'Guest ' + (i+1) + (i === 0 ? ' (lead guest)' : i >= adults ? ' (preschool child)' : ''));
+    const sel = c.querySelector('.nat'), keep = sel.value;
+    sel.innerHTML = '<option value="">' + L('国籍を選択','Select nationality') + '</option>' + COUNTRIES.map(x => '<option value="' + x[0] + '">' + (TL()==='ja' ? x[0] : x[1]) + '</option>').join('') + '<option value="その他">' + L('その他','Other') + '</option>';
+    sel.value = keep; filterNat(c);
+  });
+  $('thanksMsg').textContent = INFO.sendPin
+    ? L('名簿を受け取りました。玄関の暗証番号は、ご到着の前日にお知らせします。','We have received your registration. We will send your door code the day before you arrive.')
+    : L('名簿を受け取りました。チェックインのときは、私たちがお迎えします。','We have received your registration. We will welcome you in person at check-in.');
+}
+function filterNat(c){
+  const k = c.querySelector('.natQ').value.trim().toLowerCase();
+  [...c.querySelector('.nat').options].forEach(o => { if (o.value) o.hidden = !!k && !o.textContent.toLowerCase().includes(k) && !o.value.includes(k); });
+}
+function natOf(c){ const v = c.querySelector('.nat').value; return v === 'その他' ? c.querySelector('.natText').value.trim() : v; }
+// 見本と同じく、外国籍の方はみな旅券番号と写真が要る（「日本の住所」は聞かない）
+function updatePerson(c){
+  const v = c.querySelector('.nat').value, foreign = !!v && v !== '日本';
+  c.querySelector('.natOther').classList.toggle('hide', v !== 'その他');
+  c.querySelector('.passBox').classList.toggle('hide', !foreign);
+}
+function makePerson(){
+  const n = $('gTpl').content.cloneNode(true), c = n.querySelector('.person');
+  c.querySelector('.natQ').oninput = () => filterNat(c);
+  c.querySelector('.nat').onchange = () => updatePerson(c);
+  if (!INFO.needJob) c.querySelector('.jobBox').remove();
+  return n;
+}
+const cap = () => INFO.cap || 8;
+function syncGuests(){
+  const adults = Math.min(Math.max(+$('people').value || 1, 1), cap()), kids = Math.min(Math.max(+$('kids').value || 0, 0), cap());
+  const want = adults + kids, box = $('guests');
+  while (box.children.length < want) box.appendChild(makePerson());
+  while (box.children.length > want) box.lastElementChild.remove();
+  [...box.children].forEach((c, i) => {
+    c.querySelector('.telL').classList.toggle('req', i === 0); c.querySelector('.mailL').classList.toggle('req', i === 0);
+    c.querySelector('.optNote').classList.toggle('hide', i !== 1);
+  });
+  $('bedsBox').classList.toggle('hide', !(SHOW() && adults === 2));
+  setLang(LANG);
+}
+function fillSelects(){
+  $('ciTime').innerHTML = '<option value="">--</option>' + hhmm(INFO.ciFrom, INFO.ciTo).map(t => '<option>' + t + '</option>').join('') + '<option value="' + INFO.ciTo + '以降">' + INFO.ciTo + '以降</option>';
+  $('coTime').innerHTML = '<option value="">--</option>' + hhmm('7:00', INFO.coTime).map(t => '<option>' + t + '</option>').join('');
+  $('people').max = cap(); $('kids').max = cap();
+  $('ciDate').value = INFO.ci; $('coDate').value = INFO.co;
+  $('people').value = String(Math.min(Math.max(INFO.people || 1, 1), cap()));
+  render();
+  const s = String(INFO.site || ''), m = { 'トリプト':'Trip.com', '宿のホームページ':'自社公式ウェブサイト' }[s] || s;
+  if ([...$('site').options].some(o => o.value === m)) $('site').value = m;
+}
+
+// 写真は長い辺 1600px の JPEG に小さくしてから送る
+function shrink(file){
+  return new Promise((ok, ng) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 1600/Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width*k); c.height = Math.round(img.height*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', .85).split(',')[1]); };
+    img.onerror = ng; img.src = url;
+  });
+}
+const radio = n => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '';
+// 「その他」を選んで書いたときは「その他（書いた中身）」で送る
+const withOther = (selId, txtId) => { const v = $(selId).value.trim(), t = $(txtId).value.trim(); return v === 'その他' && t ? 'その他（' + t + '）' : v; };
+async function submitForm(ev){
+  ev.preventDefault(); $('err').textContent = '';
+  const E = (ja, en) => { $('err').textContent = L(ja, en); return false; };
+  const val = id => $(id).value.trim();
+  if (!val('ciDate') || !val('coDate') || !val('ciTime') || !val('coTime')) return E('チェックイン・チェックアウトの日と時間を選んでください。','Please choose check-in and check-out dates and times.');
+  if (val('coDate') <= val('ciDate')) return E('チェックアウトの日は、チェックインの日より後にしてください。','Check-out must be after check-in.');
+  const adults = +val('people'), kids = +val('kids') || 0;
+  if (!(adults >= 1) || adults + kids > cap()) return E('宿泊人数をご確認ください（未就学児とあわせて ' + cap() + '名まで）。','Please check the number of guests (up to ' + cap() + ' including children).');
+  if (SHOW() && adults === 2 && !val('beds')) return E('ベッドの数を選んでください。','Please choose the number of beds.');
+  if (!val('site')) return E('ご予約いただいたサイトを選んでください。','Please choose where you booked.');
+  if (!val('group')) return E('メンバー構成を選んでください。','Please choose your group type.');
+  const guests = [], cards = [...document.querySelectorAll('.person')];
+  for (let i = 0; i < cards.length; i++){
+    const c = cards[i], v = s => ((c.querySelector(s) || {}).value || '').trim(), who = L('宿泊者' + (i+1),'guest ' + (i+1));
+    const g = { name: v('.name'), nationality: natOf(c), jpAddress: '', address: v('.address'), age: v('.age'), sex: v('.sex'), tel: v('.tel'), email: v('.email'), job: v('.job') };
+    if (!g.name || !g.nationality || !g.address || g.age === '' || !g.sex) return E(who + 'の氏名・国籍・住所・年齢・性別をご記入ください。','Please enter name, nationality, address, age and gender for ' + who + '.');
+    if (i === 0 && (!g.tel || !g.email)) return E('代表の方の電話番号とメールアドレスをご記入ください。','Please enter a phone number and email for the lead guest.');
+    if (g.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g.email)) return E(who + 'のメールアドレスをご確認ください。','Please check the email address for ' + who + '.');
+    if (INFO.needJob && !g.job) return E(who + 'の職業をご記入ください。','Please enter the occupation for ' + who + '.');
+    if (g.nationality !== '日本'){
+      g.passport = v('.pass'); const f = c.querySelector('.photo').files[0];
+      if (!g.passport || !f) return E(who + 'の旅券番号とパスポートの写真をお願いします。','Please enter the passport number and add a passport photo for ' + who + '.');
+      try { g.photo = { name: f.name, type: 'image/jpeg', data: await shrink(f) }; } catch(e){ return E('写真が読めませんでした。別の写真でお試しください。','We could not read the photo. Please try another one.'); }
+    }
+    guests.push(g);
+  }
+  const tr = withOther('transport', 'transportOther');
+  if (!tr) return E('交通手段を選んでください。','Please choose how you will arrive.');
+  if (tr === 'タクシー' && !$('taxiOk').checked) return E('タクシーの確認にチェックをお願いします。','Please tick the taxi confirmation.');
+  if (tr === '車'){
+    if (!val('cars')) return E('お車の台数を選んでください。','Please choose the number of cars.');
+    if (val('cars') === 'over') return E($('carOver').textContent, $('carOver').textContent);
+    if (!$('parkOk').checked) return E('駐車の確認にチェックをお願いします。','Please tick the parking confirmation.');
+  }
+  const pp = SHOW() && tr === '車' ? val('paidPark') : '';
+  if (SHOW() && tr === '車' && !pp) return E('有料駐車場を使うか選んでください。','Please answer the paid parking question.');
+  if (pp && pp !== '0' && !$('coinOk').checked) return E('有料駐車場の確認にチェックをお願いします。','Please tick the paid parking confirmation.');
+  const bbq = SHOW() ? radio('bbq') : '';
+  if (SHOW() && !bbq) return E('BBQ セットを使うか選んでください。','Please answer the BBQ question.');
+  if (bbq === 'yes' && [...document.querySelectorAll('.bbqR')].some(x => !x.checked)) return E('BBQ の5つのお約束すべてにチェックをお願いします。','Please tick all 5 BBQ rules.');
+  if (!val('emName') || !val('emTel')) return E('緊急連絡先のお名前と電話番号をご記入ください。','Please enter an emergency contact name and phone.');
+  const body = { a:'meibo', t:T0, noise: radio('noise'), ciDate: val('ciDate'), ciTime: val('ciTime'), coDate: val('coDate'), coTime: val('coTime'),
+    people: String(adults), kids: String(kids), beds: SHOW() && adults === 2 ? val('beds') : '', site: withOther('site', 'siteOther'), group: val('group'),
+    transport: tr, cars: tr === '車' ? val('cars') : '', taxiOk: $('taxiOk').checked, parkOk: $('parkOk').checked,
+    paidPark: pp, coinOk: $('coinOk').checked, bbq, bbqOk: bbq === 'yes',
+    purpose: withOther('purpose', 'purposeOther'), before: val('before'), after: val('after'), emName: val('emName'), emTel: val('emTel'),
+    ads: SHOW() ? radio('ads') : '', news: SHOW() ? radio('news') : '', guests };
+  if (!GAS_URL) return E('見本のため、まだ送れません（入力の確かめは通りました）。','This is a preview — sending is not connected yet (all checks passed).');
+  $('send').disabled = true; $('step2').classList.add('hide'); $('sending').classList.remove('hide'); window.scrollTo(0, $('sending').offsetTop - 40);
+  const fail = (ja, en) => { $('sending').classList.add('hide'); $('step2').classList.remove('hide'); $('send').disabled = false; E(ja, en); $('err').scrollIntoView({block:'center'}); };
+  try {
+    const r = await fetch(GAS_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!j.ok) return fail({passport:'外国籍の方は、旅券番号とパスポートの写真が必要です。', missing:'書いていないところがあります。', busy:'混み合っています。少しして、もう一度お試しください。', noise:'騒音のお願いの了承が必要です。'}[j.error] || 'うまく送れませんでした。もう一度お試しください。',
+                          {passport:'Foreign guests need a passport number and photo.', missing:'Some required fields are empty.', busy:'Busy right now — please try again shortly.', noise:'Please agree to the noise rules.'}[j.error] || 'Sending failed. Please try again.');
+    $('sending').classList.add('hide'); $('already').classList.add('hide'); $('thanks').classList.remove('hide'); window.scrollTo(0, $('thanks').offsetTop - 40);
+  } catch(e){ fail('うまく送れませんでした。電波のよい所で、もう一度お試しください。','Sending failed. Please check your connection and try again.'); }
+  return false;
+}
+
+async function start(){
+  $('langs').innerHTML = LANGS.map(x => '<button type="button" data-l="' + x[0] + '">' + x[1] + '</button>').join('');
+  document.querySelectorAll('#langs button').forEach(b => b.onclick = () => { $('lang').classList.remove('open'); setLang(b.dataset.l); });
+  $('langBtn').onclick = e => { e.stopPropagation(); $('lang').classList.toggle('open'); };
+  document.addEventListener('click', () => $('lang').classList.remove('open'));
+  $('privLink').onclick = () => $('priv').classList.toggle('hide');
+  const img = $('heroImg'); img.onerror = () => { if (!img.dataset.f){ img.dataset.f = 1; img.src = '../../img/' + PHOTO[INN]; } }; img.src = 'img/' + PHOTO[INN];
+  setLang(LANG);
+  if (!GAS_URL){   // 見本
+    $('preview').classList.remove('hide');
+    const A = INN === 'akane';
+    INFO = { ok:true, inn:INN, innName: A?'しまなみのお宿　茜':'KAKUREGA', innEn: A?'Shimanami Inn AKANE':'KAKUREGA', law: A?'旅館業':'住宅宿泊事業',
+             ci:'2027-01-10', co:'2027-01-11', lang:'ja', meibo:false, needJob: !A, sendPin: A, people: 2, cap: A?7:6, maxCars: A?3:2, site:'Booking.com',
+             ciFrom: A?'15:00':'14:00', ciTo:'20:00', coTime:'10:00' };
+  } else {
+    try { INFO = await (await fetch(GAS_URL + '?a=info&t=' + encodeURIComponent(T0))).json(); } catch(e){ INFO = null; }
+    if (!INFO || !INFO.ok || INFO.cancelled){ INFO = null; $('loading').classList.add('hide'); $('bad').classList.remove('hide'); return; }
+    if (!q.get('lang')) LANG = INFO.lang === 'en' ? 'en' : 'ja';
+  }
+  $('loading').classList.add('hide');
+  if (INFO.meibo) $('already').classList.remove('hide');
+  ['bbqSec', 'mailSec', 'paidBox'].forEach(id => $(id).classList.toggle('hide', !SHOW()));
+  fillSelects(); syncGuests();
+  $('guideLink').href = 'annai.html?t=' + encodeURIComponent(T0);
+  // 1段目：了承を選ぶと「次へ」が出る。了承できないを選ぶと、お断りの文が出る
+  document.querySelectorAll('input[name="noise"]').forEach(r => r.onchange = () => { const v = radio('noise'); $('noiseNo').classList.toggle('hide', v !== 'no'); $('nextWrap').classList.toggle('hide', v !== 'yes'); });
+  $('next').onclick = () => { if (radio('noise') !== 'yes') return; $('step1').classList.add('hide'); $('noiseNo').classList.add('hide'); $('step2').classList.remove('hide'); window.scrollTo(0, $('step2').offsetTop - 20); };
+  // 2段目の出し入れ
+  $('people').oninput = $('kids').oninput = () => { if ($('people').value !== '' && $('kids').value !== '') syncGuests(); };
+  $('site').onchange = () => $('siteOther').classList.toggle('hide', $('site').value !== 'その他');
+  $('purpose').onchange = () => $('purposeOther').classList.toggle('hide', $('purpose').value !== 'その他');
+  $('transport').onchange = () => { const t = $('transport').value; $('taxiBox').classList.toggle('hide', t !== 'タクシー'); $('carBox').classList.toggle('hide', t !== '車'); $('transportOther').classList.toggle('hide', t !== 'その他'); };
+  $('cars').onchange = () => $('carOver').classList.toggle('hide', $('cars').value !== 'over');
+  $('paidPark').onchange = () => $('coinBox').classList.toggle('hide', !($('paidPark').value === '1' || $('paidPark').value === '2'));
+  document.querySelectorAll('input[name="bbq"]').forEach(r => r.onchange = () => $('bbqBox').classList.toggle('hide', radio('bbq') !== 'yes'));
+  $('step2').onsubmit = submitForm;
+  $('step1').classList.remove('hide');
+  setLang(LANG);
+}
+start();
+</script>
+</body>
+</html>

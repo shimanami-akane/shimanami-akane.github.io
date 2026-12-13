@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ご滞在のご案内 Stay guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 12/13 見本（今まで使っていた滞在案内ページ）の見た目と並びに合わせた。色と字は名簿ページ（meibo.html）とそろえている */
+:root{--ink:#141414;--text:#3b3b3b;--sub:#767676;--mute:#9a9a9a;--soft:#f7f6f3;--line:rgba(20,20,20,.12);--edge:rgba(20,20,20,.2);--red:#b8503f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans",system-ui,sans-serif;font-weight:400;font-size:16px;line-height:1.95;color:var(--text);background:#fff;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.en-f{font-family:Inter,"Noto Sans JP",system-ui,sans-serif}
+.page{max-width:720px;margin:0 auto;padding:0 24px 96px}
+/* 言語：右上の小さな丸いボタン → 押すと5つ出る（名簿ページと同じ） */
+.lang{position:fixed;top:12px;right:14px;z-index:20}
+.lang>button{font-family:Inter,system-ui,sans-serif;font-size:11px;letter-spacing:.1em;color:var(--sub);background:rgba(255,255,255,.9);border:1px solid transparent;border-radius:999px;padding:5px 11px;line-height:1;cursor:pointer}
+.lang>button::after{content:" ▾";font-size:9px}
+.lang .menu{position:absolute;right:0;top:28px;display:none;flex-direction:column;gap:4px;padding:6px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:2px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.lang.open .menu{display:flex}
+.lang .menu button{font:inherit;font-size:12px;letter-spacing:.06em;line-height:1;padding:10px 14px;border:0;border-radius:2px;background:#fff;color:var(--sub);cursor:pointer;white-space:nowrap;text-align:left}
+.lang .menu button.on{background:var(--ink);color:#fff}
+/* 上：宿名・地名・ご宿泊者様へ・短い線 */
+.hero{padding:88px 0 56px;text-align:center;line-height:1.6}
+.hero h1{font-family:Inter,"Noto Sans JP",system-ui,sans-serif;font-weight:300;font-size:clamp(30px,7.5vw,40px);letter-spacing:.1em;line-height:1.35;color:var(--ink);margin:0}
+.hero .sub{font-family:Inter,system-ui,sans-serif;font-weight:300;font-size:16px;letter-spacing:.2em;color:var(--sub);margin-top:14px;line-height:1.4}
+.hero .eyebrow{font-size:11.5px;letter-spacing:.26em;color:var(--sub);margin-top:22px;line-height:1.4}
+.hero .bar{width:28px;height:1px;background:var(--edge);margin:22px auto 0}
+.hero .when{font-family:Inter,"Noto Sans JP",system-ui,sans-serif;font-size:11px;letter-spacing:.2em;color:var(--mute);margin-top:16px}
+/* 写真の枠 */
+.photo{background:var(--soft);border:1px solid var(--line);border-radius:2px;overflow:hidden;aspect-ratio:4/3}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo.wide{aspect-ratio:3/2;margin:0 0 40px}
+.photo.tall{max-width:360px;aspect-ratio:3/4}
+.photo.bare{background:transparent}
+.photo.bare img{object-fit:contain}
+.photo.room{aspect-ratio:21/9;max-width:640px;margin:0 auto}
+.img-single.room-box{margin:0 auto 24px}
+.img-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 8px;margin-top:20px}
+.img-single{margin-top:12px}
+.img-single .photo{max-width:560px;margin:0 auto}
+.photo-label{font-size:12.5px;font-weight:500;letter-spacing:.04em;line-height:1.5;color:var(--ink);margin:0 0 8px;padding-left:2px;min-height:3em}
+.letter{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-family:Inter,system-ui,sans-serif;font-size:11px;font-weight:400;margin-right:7px;vertical-align:1px}
+.cap{font-size:12.5px;letter-spacing:.06em;line-height:2;color:var(--sub);margin:8px 0 0}
+/* 目次 */
+.toc{padding:22px 0;margin:0 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.toc-title,.label{font-family:Inter,system-ui,sans-serif;font-size:10px;letter-spacing:.34em;color:var(--mute);text-transform:uppercase}
+.toc-title{margin:0 0 14px}
+.toc ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}
+.toc a{display:flex;align-items:center;gap:9px;padding:4px 0;font-size:14px;letter-spacing:.04em;line-height:2;text-decoration:none;color:var(--text)}
+.toc a svg{width:15px;height:15px;color:var(--mute);flex:none}
+/* 区切り */
+section{padding:76px 0;border-top:1px solid var(--line)}
+.toc+section,.wait+section{border-top:none}
+.section-head{display:flex;justify-content:center;align-items:center;gap:11px;margin:0 0 56px}
+.section-head svg{width:17px;height:17px;color:var(--mute);flex:none}
+.section-head h2{font-size:26px;font-weight:300;letter-spacing:.16em;line-height:1.7;color:var(--ink);margin:0}
+.section-head.time{justify-content:flex-start}
+.time-badge{margin-left:auto;font-family:Inter,system-ui,sans-serif;font-size:11px;letter-spacing:.1em;line-height:1.95;color:#fff;background:var(--ink);padding:7px 15px;border-radius:999px;white-space:nowrap}
+.lead{max-width:640px;margin:16px auto;text-align:center;letter-spacing:.06em;line-height:2}
+p{margin:0}
+/* 表（うすいベージュの枠） */
+.kv-box{background:var(--soft);border:1px solid var(--line);border-radius:2px;padding:6px 18px;margin-top:8px}
+.kv-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.kv-row:last-child{border-bottom:none}
+.kv-label{font-family:Inter,"Noto Sans JP",system-ui,sans-serif;font-size:10px;letter-spacing:.28em;line-height:1.95;color:var(--mute);min-width:84px;flex:none;text-transform:uppercase}
+.kv-value{flex:1;min-width:0;font-size:15px;font-weight:500;letter-spacing:.02em;line-height:1.5;color:var(--ink);word-break:break-all}
+.kv-value.mono{font-family:ui-monospace,Menlo,monospace}
+.btn-copy{flex:none;font:inherit;font-size:13px;line-height:1.5;color:var(--ink);background:#fff;border:1px solid var(--edge);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.btn-copy svg{width:13px;height:13px}
+.wifi-note{font-size:12px;letter-spacing:.06em;line-height:1.8;color:var(--mute);margin:12px 4px 0;text-align:center}
+/* 住所の枠と地図 */
+.address-box{display:block;text-decoration:none;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:2px;padding:16px 18px;margin:0 0 14px}
+.address-box .label{margin:0 0 8px}
+.address-text{font-size:14.5px;font-weight:500;letter-spacing:.02em;line-height:1.7}
+.address-mark{font-size:12.5px;color:var(--sub);margin-top:4px;line-height:1.8}
+.map-embed{background:var(--soft);border:1px solid var(--line);border-radius:2px;overflow:hidden;aspect-ratio:16/10}
+.map-embed iframe{width:100%;height:100%;border:0;display:block}
+/* カード（2列） */
+.rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.rule{background:var(--soft);border:1px solid var(--line);border-radius:2px;padding:16px 18px}
+.rule-title{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:500;letter-spacing:.06em;line-height:1.95;color:var(--ink);margin:0 0 10px}
+.badge-icon{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;flex:none;font-family:Inter,system-ui,sans-serif;font-size:12px}
+.badge-icon svg{width:13px;height:13px}
+.rule p,.rule .links{font-size:13.5px;letter-spacing:.06em;line-height:2;color:var(--text);margin:6px 0 0}
+.rule p:first-of-type{margin-top:0}
+.rule b,.step-body b{font-weight:700;color:var(--ink)}
+.rule .links a{display:block;text-decoration:underline;text-underline-offset:3px}
+.rule a.mp{text-decoration:underline;text-underline-offset:3px;font-weight:500}
+/* 番号つきの手順 */
+.step{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:none}
+.step-num{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--edge);border-radius:50%;font-family:Inter,system-ui,sans-serif;font-size:13px;color:var(--ink)}
+.step-body p{font-size:14.5px;line-height:2;letter-spacing:.04em;color:var(--text)}
+.note{font-size:12.5px;line-height:1.95;letter-spacing:.04em;color:var(--sub);background:var(--soft);border-left:2px solid var(--edge);padding:10px 14px;margin:10px 0 0}
+.note b{color:var(--text)}
+.code{margin:12px 0 0;padding:16px;border:1px solid var(--ink);border-radius:2px;text-align:center;background:#fff}
+.code .k{font-family:Inter,"Noto Sans JP",system-ui,sans-serif;font-size:10px;letter-spacing:.28em;color:var(--mute)}
+.code .num{font-family:Inter,ui-monospace,Menlo,monospace;font-size:34px;font-weight:300;letter-spacing:.35em;color:var(--ink);line-height:1.6}
+.code .s{font-size:12px;color:var(--sub)}
+.ok{font-size:12.5px;color:var(--sub);margin-top:8px}
+/* 丸いボタン */
+.pill{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;font-weight:500;letter-spacing:.14em;line-height:1.95;color:#fff;background:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:15px 30px;text-decoration:none}
+.pill svg{width:14px;height:14px}
+.pill.sm{padding:8px 20px;margin-top:10px}
+.center{text-align:center}
+/* 名簿がまだの人へ */
+.wait{background:var(--soft);border:1px solid var(--line);border-left:3px solid var(--edge);border-radius:2px;padding:20px 18px;margin:0 0 40px;text-align:center}
+.wait .t{font-size:15px;font-weight:500;letter-spacing:.06em;color:var(--ink);margin:0 0 6px}
+.wait p{font-size:13.5px;letter-spacing:.04em;line-height:2}
+/* お問合せの帯 */
+.contact{padding:48px 20px 40px;margin:48px 0 0;border-top:1px solid var(--line);text-align:center}
+.contact .label{margin:0 0 18px}
+.contact .msg{font-size:13px;margin:0 0 10px}
+.contact .tel{font-family:Inter,system-ui,sans-serif;font-size:26px;font-weight:300;letter-spacing:.08em;line-height:1.95;color:var(--ink);text-decoration:none}
+.contact .em{font-size:12px;color:var(--sub);margin-top:14px;line-height:1.9}
+.bottom{font-family:Inter,system-ui,sans-serif;font-size:10px;letter-spacing:.28em;color:var(--mute);margin:36px 0 0;text-align:center;text-transform:uppercase}
+.preview{background:#fff8dc;border:1px solid #eadc9a;color:#6b5600;padding:8px 12px;font-size:12.5px;margin:0 0 20px;line-height:1.8}
+.boxmsg{border:1px solid var(--line);border-radius:2px;padding:18px;margin:0 0 30px;font-size:14px}
+.hide{display:none!important}
+@media (max-width:600px){
+  .page{padding:0 18px 72px}
+  .hero{padding:64px 0 40px}
+  section{padding:56px 0}
+  .section-head{margin-bottom:36px}
+  .section-head h2{font-size:22px}
+  .rule-grid{grid-template-columns:1fr}
+  .step{grid-template-columns:34px 1fr;gap:12px}
+  .kv-label{min-width:72px}
+}
+</style>
+</head>
+<body>
+<div class="lang" id="lang"><button type="button" id="langBtn">JA</button><div class="menu" id="langs"></div></div>
+<div class="page">
+  <header class="hero">
+    <h1 id="innName">&nbsp;</h1>
+    <div class="sub" id="place"></div>
+    <div class="eyebrow" data-ja="ご宿泊者様へ" data-en="Guest Info"></div>
+    <div class="bar"></div>
+    <div class="when" id="when"></div>
+  </header>
+  <div class="photo wide" id="heroBox"><img id="heroImg" alt=""></div>
+  <div class="preview hide" id="preview" data-ja="見本の表示です（まだつながっていません）。暗証番号と Wi-Fi は見本です。" data-en="Preview only — the door code and Wi-Fi shown are samples."></div>
+  <div id="loading" class="boxmsg" data-ja="読み込んでいます…" data-en="Loading…"></div>
+  <div id="bad" class="boxmsg hide" data-ja="このページは開けませんでした。お送りしたメッセージのリンクから、もう一度開いてください。わからないときは 090-5423-4321 までご連絡ください。" data-en="We could not open this page. Please use the link in our message again, or call us at +81-90-5423-4321."></div>
+  <div id="body"></div>
+</div>
+<script>
+// ---- 宿ごとに変えるのはこの2つだけ ----
+const INN0 = 'akane';  // 'akane' または 'kakurega'
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzknUKPYitNxEPRVZcwKatP22-Y7M-wB3ERWACHyh7GHlDhH88rlcDzyA2rkguewTVD/exec';    // 「しまなみのお宿 宿泊者案内」のウェブアプリの URL（まだ空＝見本の表示）
+// --------------------------------------
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const T0 = q.get('t') || '';
+const INN = (!GAS_URL && q.get('inn') === 'kakurega') ? 'kakurega' : INN0;   // 見本のときだけ ?inn=kakurega で切り替えて見られる
+const LANGS = [['ja','日本語','JA'],['en','EN','EN'],['ko','한국어','KO'],['zh','中文','ZH'],['tw','繁體中文','TW']];   // 韓国語・中国語は今は英語を出す
+let LANG = LANGS.some(x => x[0] === q.get('lang')) ? q.get('lang') : 'ja', G = null;
+const TL = () => LANG === 'ja' ? 'ja' : 'en';
+const L = (ja, en) => TL() === 'ja' ? ja : en;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mapUrl = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s);
+const href = v => /^https:\/\//.test(v) ? v : mapUrl(v);   // https で始まる値はそのままのリンク（Googleマップの共有リンクなど）、ほかは地図で検索
+const mapEmbed = s => 'https://maps.google.com/maps?q=' + encodeURIComponent(s) + '&z=16&output=embed';
+function md(ymd){ const m=+ymd.slice(5,7), d=+ymd.slice(8,10); return TL()==='ja' ? m+'月'+d+'日' : ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]+' '+d; }
+
+// ---------- 小さな絵（自前の線画） ----------
+const P = {
+  info:'<circle cx="8" cy="8" r="6.6"/><path d="M8 7.2v4M8 4.8v.1"/>',
+  pin:'<path d="M8 14.6s4.8-4.4 4.8-8a4.8 4.8 0 0 0-9.6 0c0 3.6 4.8 8 4.8 8z"/><circle cx="8" cy="6.6" r="1.7"/>',
+  park:'<rect x="2" y="2" width="12" height="12" rx="2"/><path d="M6.4 11.4V4.8h2.2a1.9 1.9 0 0 1 0 3.8H6.4"/>',
+  key:'<circle cx="4.6" cy="8" r="2.6"/><path d="M7.2 8h7.2M12.2 8v2.2M14.4 8v1.6"/>',
+  wifi:'<path d="M1.6 6.2a9.2 9.2 0 0 1 12.8 0M3.8 8.6a6 6 0 0 1 8.4 0M6 11a2.8 2.8 0 0 1 4 0"/><circle cx="8" cy="13.2" r=".5"/>',
+  out:'<path d="M9.6 2.6H3.4v10.8h6.2M7 8h7.4M11.6 5.2 14.4 8l-2.8 2.8"/>',
+  house:'<path d="M2 7.4 8 2.4l6 5M3.6 6.2v7.4h8.8V6.2"/><path d="M8 11.6s-2.2-1.3-2.2-2.7a1.1 1.1 0 0 1 2.2-.3 1.1 1.1 0 0 1 2.2.3c0 1.4-2.2 2.7-2.2 2.7z"/>',
+  trash:'<path d="M2.6 4.2h10.8M6.2 4.2V2.6h3.6v1.6M4 4.2l.7 9.4h6.6l.7-9.4M6.6 6.6v4.6M9.4 6.6v4.6"/>',
+  warn:'<circle cx="8" cy="8" r="6.6"/><path d="M8 4.6v4.2M8 11.2v.1"/>',
+  map:'<path d="M1.8 3.6 5.8 2l4.4 1.6 4-1.6v10.4l-4 1.6-4.4-1.6-4 1.6zM5.8 2v10.4M10.2 3.6V14"/>',
+  tel:'<path d="M4.4 1.8 6.2 4.4 5 6a8 8 0 0 0 5 5l1.6-1.2 2.6 1.8-1 2.2C7.6 14 2 8.4 2.2 3z"/>',
+  car:'<path d="M2.4 10.6V8l1.4-3.6h8.4L13.6 8v2.6zM2.4 10.6v1.8M13.6 10.6v1.8M2.4 8h11.2"/><circle cx="5" cy="9.4" r=".4"/><circle cx="11" cy="9.4" r=".4"/>',
+  train:'<rect x="3.6" y="1.8" width="8.8" height="9.6" rx="2"/><path d="M3.6 7h8.8M5.4 13.8l1.2-2.4M10.6 13.8l-1.2-2.4"/><circle cx="6" cy="9.2" r=".4"/><circle cx="10" cy="9.2" r=".4"/>',
+  tv:'<rect x="1.8" y="3" width="12.4" height="8.4" rx="1"/><path d="M5.4 13.8h5.2"/>',
+  cup:'<path d="M2.8 6h8.4v4.4a3 3 0 0 1-3 3H5.8a3 3 0 0 1-3-3zM11.2 7.2h.8a1.6 1.6 0 0 1 0 3.2h-.8M5.4 2.2v2M8.4 2.2v2"/>',
+  moon:'<path d="M13.4 9.8A5.8 5.8 0 0 1 6.2 2.6a5.8 5.8 0 1 0 7.2 7.2z"/>',
+  drop:'<path d="M8 1.8s4.4 4.6 4.4 7.8a4.4 4.4 0 0 1-8.8 0C3.6 6.4 8 1.8 8 1.8z"/>',
+  bag:'<path d="M2.8 5.2h10.4l-.8 8.8H3.6zM5.6 5.2V4a2.4 2.4 0 0 1 4.8 0v1.2"/>',
+  fire:'<path d="M8 14.4a4.4 4.4 0 0 1-4.4-4.4c0-3 3-4.4 2.8-7.8 2.4 1.2 3.6 3.4 3.4 5.4.8-.4 1.4-1.2 1.6-2.2 1.2 1.2 1 2.6 1 4.6A4.4 4.4 0 0 1 8 14.4z"/>',
+  bottle:'<path d="M6.6 1.8h2.8M7 1.8v2.4L5.4 6.4v7.8h5.2V6.4L9 4.2V1.8M5.4 9h5.2"/>',
+  ring:'<circle cx="8" cy="8" r="6.4"/><circle cx="8" cy="8" r="2.6"/>',
+  mute:'<path d="M2.4 6h2.4L8.4 3v10l-3.6-3H2.4zM10.6 6.2l3.4 3.6M14 6.2l-3.4 3.6"/>',
+  pet:'<circle cx="4" cy="7" r="1.3"/><circle cx="6.6" cy="4.2" r="1.3"/><circle cx="9.4" cy="4.2" r="1.3"/><circle cx="12" cy="7" r="1.3"/><path d="M8 8.2c-2 0-3.4 2.6-3.4 3.8 0 1.6 1.6 1.6 3.4 1.2 1.8.4 3.4.4 3.4-1.2 0-1.2-1.4-3.8-3.4-3.8z"/>',
+  tool:'<path d="M10.4 2a3.2 3.2 0 0 0-3 4.3L2.4 11.3a1.2 1.2 0 0 0 1.7 1.7l5-5A3.2 3.2 0 0 0 13.6 4l-2 2-1.6-.4-.4-1.6 2-2a3.2 3.2 0 0 0-1.2-.2z"/>',
+  nosmoke:'<circle cx="8" cy="8" r="6.4"/><path d="M3.5 12.5l9-9"/>',
+  people:'<circle cx="5.6" cy="5.2" r="2.2"/><circle cx="11.2" cy="5.8" r="1.8"/><path d="M1.6 13.4c0-2.4 1.8-4 4-4s4 1.6 4 4M10 9.6c2.4-.4 4.4 1 4.4 3.4"/>',
+  cam:'<rect x="1.8" y="4.4" width="9" height="7.2" rx="1"/><path d="m10.8 7 3.4-2v6l-3.4-2"/>',
+  towel:'<rect x="3" y="2" width="10" height="12" rx="1"/><path d="M3 5.4h10M6 9h4"/>',
+  geo:'<path d="M8 14.6s4.8-4.4 4.8-8a4.8 4.8 0 0 0-9.6 0c0 3.6 4.8 8 4.8 8z"/><circle cx="8" cy="6.6" r="1.7"/>',
+  compass:'<circle cx="8" cy="8" r="6.6"/><path d="m10.6 5.4-1.4 3.8-3.8 1.4 1.4-3.8z"/>',
+  shop:'<path d="M2.2 6.2 3.4 2.6h9.2l1.2 3.6M2.2 6.2h11.6M3.2 6.2v7.4h9.6V6.2M6.4 13.6V10h3.2v3.6"/>',
+  bridge:'<path d="M1.4 11.6h13.2M2.6 11.6V8.4a5.4 5.4 0 0 1 10.8 0v3.2M5.4 11.6V8M8 11.6V6.4M10.6 11.6V8"/>',
+  sun:'<circle cx="8" cy="8" r="2.8"/><path d="M8 1.6v1.6M8 12.8v1.6M1.6 8h1.6M12.8 8h1.6M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M3.5 12.5l1.1-1.1M11.4 4.6l1.1-1.1"/>',
+  copy:'<rect x="5" y="5" width="8.6" height="8.6" rx="1.2"/><path d="M11 5V3.6a1.2 1.2 0 0 0-1.2-1.2H3.6a1.2 1.2 0 0 0-1.2 1.2v6.2A1.2 1.2 0 0 0 3.6 11H5"/>',
+  edit:'<path d="M10.8 2.4l2.8 2.8-7.8 7.8H3v-2.8zM9.2 4l2.8 2.8"/>'
+};
+const I = k => '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[k] || P.info) + '</svg>';
+
+// ---------- 写真（img/ に置くか、茜ホームページの img/ にあれば出る。無い枠は出さない） ----------
+// [ファイル名, 説明(日), 説明(英)]。ファイル名が空の枠は、写真が届くまで隠しておく
+const PHOTOS = {
+  akane: {
+    hero: 'exterior.jpg',
+    // 12/13 見本（今まで使っていた滞在案内ページ）と同じ写真・同じ順・同じ説明。4つ目の値が 'bare' の写真は切らずに全体を見せる
+    park: [['guide/parking-garage.jpg','宿のガレージ（1台目）','Garage at the house (car 1)'],
+           ['guide/parking-route-map.jpg','宿から半田駐車場への道順（道が狭いのでご注意ください）','Route from the house to the Handa lot (the road is narrow)','bare'],
+           ['guide/parking-handa-sign.jpg','半田駐車場の入口（看板が目印）','Entrance of the Handa lot (look for the sign)'],
+           ['guide/parking-handa-lot.jpg','半田駐車場（8番・11番にお停めください）','Handa parking lot (use spaces 8 and 11)']],
+    parkWide: 'guide/parking-handa-spaces.jpg',   // 8番・11番を大きく写した写真
+    keypad: 'guide/smartlock.jpg',                // 玄関のテンキーの写真
+    equip: 'bed-gold2.jpg'                        // 寝室（見本の寝室の写真と同じ場所）
+  },
+  kakurega: { hero: 'exterior.jpg', park: [], parkWide: '', keypad: '', equip: '' }
+};
+function pic(file, cls){
+  if (!file) return '';
+  return '<div class="photo' + (cls ? ' ' + cls : '') + '"><img src="img/' + esc(file) + '" alt="" loading="lazy" data-f="' + esc(file) + '"></div>';
+}
+
+// ---------- 宿ごとの中身（文はこのページのために書いたもの。<b> だけ使ってよい） ----------
+const C = {
+akane: {
+  // 12/13 本人の指示で、文は見本（今まで使っていた滞在案内ページ）と同じ言葉にした。
+  // ちがうのはチェックイン手順の 1・2（事前のウェブ名簿 → 玄関の鍵）だけ（本人の指示）
+  ja: {
+    welcome: '尾道・向島の一棟貸しの宿へようこそ。このページでは、チェックインの方法から設備の使い方、ハウスルール、周辺情報までをご案内します。ご滞在を存分にお楽しみください。',
+    unlock: '玄関のスマートロック（暗証番号）',
+    ciNote: '（セルフチェックイン）',
+    access: [['car','お車でお越しの場合','最寄りのICは山陽自動車道「福山西IC」で、そこから約15分です。駐車場は下記「駐車場」をご覧ください。'],
+             ['train','電車・フェリーでお越しの場合','JR尾道駅の改札を出て、駅前渡船乗り場へ。尾道駅前渡船で向島へ渡ります（所要約2分）。向島側の乗り場から宿まで徒歩約11分です。']],
+    parkLead: 'お車は3台まで無料で駐車できます。4台以上は対応できませんので、乗り合わせてお越しください。',
+    parkNote: '駐車場（宿のガレージ・半田駐車場）でのお車の事故・傷・盗難などにつきましては、誠に恐れ入りますが当方では責任を負いかねます。お車の出し入れや駐車は、十分お気をつけください。',
+    park: [['1台目：宿のガレージ（無料）','宿の敷地内のガレージに1台駐車できます。高さ210cmまでのお車に限ります。それ以上の車高の場合は半田駐車場をご利用ください。',''],
+           ['2・3台目：半田駐車場（無料・徒歩1分・高さ制限なし）','宿から徒歩1分の平面駐車場です。<b>8番</b>と<b>11番</b>にお停めください。住所：広島県尾道市向島町富浜5579-4。','https://maps.app.goo.gl/9S5t1Bpzehv555AdA']],
+    in1: 'ご到着までに、お泊まりになる<b>全員分の宿泊者名簿</b>をウェブでご入力ください。名簿が届くまでは、暗証番号をお送りできません。',
+    in2: '玄関入口のスマートロックで開錠します。暗証番号を入力したあと、最後に<b>右下のボタン</b>を押してください。',
+    pinLater: '※スマートロックの暗証番号は、宿泊者名簿のご記入が済んだ方に、ご宿泊日の前日にメッセージでお送りします。',
+    pinAfterMeibo: '※スマートロックの暗証番号は、宿泊者名簿のご記入が済んだあと、ご宿泊日の前日にメッセージでお送りします。名簿がまだの方にはお送りできませんので、お早めにご記入ください。',
+    keypadCap: '玄関のテンキーです。数字を押したあと、右下の解錠マーク（🔓）を押すと開きます。左下の施錠マーク（🔒）は外出時の施錠用です。',
+    in3: 'チェックイン完了です！ごゆっくりお過ごしください。',
+    inNotes: ['玄関はオートロックではありません。滞在中は同じ暗証番号を何度でもご利用いただけます。万一開錠できない場合は、下記の緊急連絡先までメッセージをお送りください。'],
+    wifiNote: '※ 2.4GHz・5GHz・6GHz 共通のネットワーク名とパスワードです。室内に同じ内容の掲示があり、QRコードを読み取っても接続できます。',
+    outSteps: ['ゴミは室内の分別方法に従って、ゴミ箱にまとめてください。','食器類を使用された場合は洗浄をお願いします。','忘れ物がないかご確認のうえ、エアコン・照明をお切りください。','チェックアウトの際は、前日にお送りしたメッセージへご連絡ください。チェックアウト完了です。またのお越しをお待ちしております！'],
+    outNotes: ['チェックアウトは10:00です。<b>10:10を過ぎると、10分ごとに超過料金 1,000円 が発生します。</b>','チェックアウト後も一定時間は同じ暗証番号でドアを開けられます。忘れ物に気づいたらお取りいただけます。清掃時に忘れ物を確認した場合は、1週間保管します（着払いで発送可能です）。'],
+    equip: [['tv','リビング','ソファ、ローテーブル、テレビ（50インチ／Netflix・YouTube・Amazonプライム）、エアコン'],
+            ['cup','キッチン・ダイニング','3口コンロ、冷蔵冷凍庫、電子レンジ、トースター、電気ポット、炊飯器、食器（7名様分）、調理器具一式'],
+            ['moon','寝室','シングルマットレス7台。2台はセッティング済み、残り5台は押し入れに入っていますので、ご自身でセッティングをお願いします。<b>使用後は押し入れに戻さず、そのままにしておいてください。</b>'],
+            ['drop','水まわり','洗濯機、トイレ、浴槽、シャワー、独立洗面台、ドライヤー'],
+            ['bag','アメニティ','バスタオル、フェイスタオル、シャンプー、コンディショナー、ボディソープ、化粧水、乳液、クレンジングオイル、洗顔フォーム、綿棒、コットン、歯ブラシ']],
+    gLead: 'ゴミは室内のゴミ箱にまとめてください。キッチン横のゴミ箱は3種類に分かれています。',
+    garbage: [['fire','燃えるゴミ・燃えないゴミ','一緒に入れて大丈夫です。'],['bottle','ペットボトル','中身を軽く洗ってからお入れください。'],['ring','缶・ビン','こちらも軽く洗っていただけると助かります。']],
+    gAfter: '食器類を使用された場合は、洗浄していただけると大変助かります。',
+    rules: [['mute','騒音（22:00〜翌7:00）','住宅街ですので、深夜のパーティー・騒音はご遠慮ください。'],
+            ['fire','BBQ・花火','屋外（駐車場を含む）でのBBQ、花火は禁止です。'],
+            ['pet','ペット不可','ペットはご遠慮いただいております。'],
+            ['tool','備品を破損した場合','チェックアウト前に必ずご連絡ください。必要に応じて写真を撮っておいてください。'],
+            ['nosmoke','禁煙（電子タバコ含む）','室内は禁煙です。玄関の外に灰皿がございますのでご利用ください。室内での喫煙が発覚した場合は、別途清掃費用を請求いたします。'],
+            ['people','予約人数以上の宿泊','無断での宿泊は厳禁です。超過が発覚した場合（玄関前の防犯カメラ等で確認）は、超過人数 × 10,000円を別途請求いたします。']],
+    spotsTitle: '向島の周辺おすすめスポット',
+    spotsLead: '飲食店や買い出しのお店は、こちらの地図にまとめています。',
+    spotsMap: ['向島マップを開く（Googleマップ）','https://maps.app.goo.gl/LmXgU8KpRTiyyBS39'],   // 公開の Google マップのリスト（見本と同じ）
+    spots: [['geo','尾道市内','',[['千光寺公園','https://maps.app.goo.gl/n4iMq1GRBkSYPuk59'],['尾道本通り商店街','https://maps.app.goo.gl/6Yc1yDHQ7ZjW8M3aA']]],
+            ['compass','その他周辺エリア','',[['生口島 耕三寺','https://maps.app.goo.gl/Pz6JmZeZp6MvTodd7'],['因島 水軍城','https://maps.app.goo.gl/gorTpYtqF86eKZfu5'],['鞆の浦','https://maps.app.goo.gl/ZY7C6VPU3gyQmKA47']]]],
+    contactMsg: 'ご質問・ご相談等ございましたら、お気軽にご連絡ください。',
+    emergency: '火災・救急 <b>119</b> ／ 警察 <b>110</b>（通報後、上記の緊急連絡先にもご一報ください）'
+  },
+  en: {
+    heads: { trash:['Trash','Garbage & Dishes'], checkin:['Check-in','Check-in Steps'], checkout:['Check-out','Check-out Steps'], facilities:['Facilities','Facilities & Amenities'], rules:['House Rules','House Rules'], spots:['Nearby Spots','Nearby Spots'] },
+    capFmt: 'Up to {n} guests', dash: '–', coFmt: 'By {t}', addrLabel: 'Address (tap to open map)', contactLabel: 'Contact', ssidLabel: 'Network name (SSID)',
+    welcome: 'Welcome to our private house rental on Mukaishima, Onomichi. This page covers everything from check-in to facilities, house rules and nearby spots. Enjoy your stay.',
+    unlock: 'Smart lock at the entrance (PIN code)',
+    ciNote: ' (self check-in)',
+    access: [['car','By car','The nearest exit is Fukuyama-Nishi IC on the Sanyo Expressway, about 15 minutes away. See “Parking” below.'],
+             ['train','By train & ferry','From JR Onomichi Station, walk to the Ekimae ferry pier in front of the station and take the Onomichi Ekimae ferry to Mukaishima (about 2 minutes). From the Mukaishima pier it is about an 11-minute walk to the house.']],
+    parkLead: 'Free parking for up to 3 cars. We cannot accommodate 4 or more cars — please carpool.',
+    parkNote: 'We regret that we cannot accept responsibility for any accidents, damage or theft involving vehicles in the parking areas (the garage and the Handa lot). Please take extra care when parking.',
+    park: [['Car 1: garage at the house (free)','One car can park in the garage at the house. Vehicles up to 210 cm high only — taller vehicles please use the Handa parking lot.',''],
+           ['Cars 2–3: Handa parking lot (free, 1-min walk, no height limit)','A 1-minute walk from the house. Please use spaces <b>No. 8</b> and <b>No. 11</b>. Address: 5579-4 Tomihama, Mukaishima-cho, Onomichi.','https://maps.app.goo.gl/9S5t1Bpzehv555AdA']],
+    in1: 'Before you arrive, please complete the <b>online guest registration for everyone</b> staying. We can only send the door code once it is complete.',
+    in2: 'Unlock the smart lock at the front entrance. Enter the PIN code, then press the <b>bottom-right button</b> to finish.',
+    pinLater: 'The smart lock PIN code is sent by message on the day before your stay, to guests who have completed the guest registration.',
+    pinAfterMeibo: 'The smart lock PIN code is sent by message on the day before your stay, after you complete the guest registration. We cannot send it until the registration is done, so please fill it in early.',
+    keypadCap: 'This is the keypad at the entrance. Enter the digits, then press the unlock icon (🔓) at the bottom right. The lock icon (🔒) at the bottom left is for locking when you go out.',
+    in3: "That's it — check-in complete! Enjoy your stay.",
+    inNotes: ['The door does not lock automatically. You can use the same PIN as many times as you like during your stay. If you cannot unlock the door, please message the emergency contact below.'],
+    wifiNote: '* The same network name and password work for 2.4 GHz, 5 GHz and 6 GHz. The same details are posted inside the house, where you can also connect by scanning the QR code.',
+    outSteps: ['Please separate your garbage as indicated in the room and leave it in the bins.','If you used the dishes, please wash them before leaving.','Check for forgotten items and turn off the air conditioner and lights.','When you leave, please reply to the message we sent you the day before. That completes check-out — we look forward to welcoming you again!'],
+    outNotes: ['Check-out is at 10:00. <b>After 10:10, a late fee of ¥1,000 per 10 minutes will be charged.</b>','For a while after check-out the same PIN still opens the door, so you can retrieve anything you forgot. Items found during cleaning are kept for one week (we can ship them cash-on-delivery).'],
+    equip: [['tv','Living room','Sofa, low table, 50-inch TV (Netflix / YouTube / Amazon Prime), air conditioner'],
+            ['cup','Kitchen & dining','3-burner stove, fridge-freezer, microwave, toaster, electric kettle, rice cooker, tableware for 7, full set of cookware'],
+            ['moon','Bedroom','7 single mattresses. Two are already set up; the other five are in the closet — please set them up yourself. <b>After use, please leave them out; there is no need to put them back in the closet.</b>'],
+            ['drop','Bath & laundry','Washing machine, toilet, bathtub, shower, separate washbasin, hair dryer'],
+            ['bag','Amenities','Bath towels, face towels, shampoo, conditioner, body soap, toner, lotion, cleansing oil, face wash, cotton swabs, cotton pads, toothbrushes']],
+    gLead: 'Please collect garbage in the bins inside. The bins next to the kitchen are sorted into 3 types.',
+    garbage: [['fire','Burnable & non-burnable','These can go in together.'],['bottle','PET bottles','Please rinse them out before disposing.'],['ring','Cans & bottles','Please give these a quick rinse too.']],
+    gAfter: 'If you use the dishes, we would really appreciate it if you washed them.',
+    rules: [['mute','Quiet hours (22:00–7:00)','This is a residential area. Please refrain from late-night parties and noise.'],
+            ['fire','BBQ & fireworks','BBQ and fireworks are not allowed outdoors (including the parking area).'],
+            ['pet','No pets','Pets are not allowed.'],
+            ['tool','If something breaks','Please let us know before check-out, and take a photo if possible.'],
+            ['nosmoke','No smoking (incl. e-cigarettes)','The house is non-smoking. An ashtray is available outside the entrance. If smoking indoors is discovered, an additional cleaning fee will be charged.'],
+            ['people','Extra guests','Unregistered guests are strictly prohibited. If extra guests are found (e.g. via the security camera at the entrance), ¥10,000 per extra person will be charged.']],
+    spotsTitle: 'Nearby Spots',
+    spotsLead: 'Restaurants and shops for groceries are collected on this map.',
+    spotsMap: ['Open the Mukaishima map (Google Maps)','https://maps.app.goo.gl/LmXgU8KpRTiyyBS39'],
+    spots: [['geo','Onomichi city','',[['Senkoji Park','https://maps.app.goo.gl/n4iMq1GRBkSYPuk59'],['Onomichi Hondori Shopping Arcade','https://maps.app.goo.gl/6Yc1yDHQ7ZjW8M3aA']]],
+            ['compass','Other nearby areas','',[['Kosanji Temple (Ikuchijima)','https://maps.app.goo.gl/Pz6JmZeZp6MvTodd7'],['Innoshima Suigun Castle','https://maps.app.goo.gl/gorTpYtqF86eKZfu5'],['Tomonoura','https://maps.app.goo.gl/ZY7C6VPU3gyQmKA47']]]],
+    contactMsg: 'If you have any questions, please feel free to contact us.',
+    emergency: 'Fire / Ambulance <b>119</b> · Police <b>110</b> (after calling, please also let us know at the number above)'
+  }
+},
+kakurega: {
+  ja: {
+    welcome: 'このたびは、KAKUREGA にお越しいただき、ありがとうございます。目の前は瀬戸内の海。一棟まるごと、みなさまだけの家です。このページに、ご滞在に必要なことをまとめました。',
+    unlock: '対面でのチェックイン（私たちがお迎えします）',
+    ciNote: '',
+    access: [['car','お車でお越しの場合','福山西IC から約25分、JR 尾道駅から約15分です。'],['train','バスでお越しの場合','おのみちバス「干汐」から歩いて2分です（土日は運休）。'],['cup','お食事について','歩いて行ける飲食店はありません。お車でない方は、食べ物をご用意のうえお越しください。']],
+    parkLead: '駐車場は2台までです。止める場所は、チェックインのときにご案内します。',
+    parkNote: '駐車場でのお車の事故・傷・盗難などにつきましては、誠に恐れ入りますが当方では責任を負いかねます。お車の出し入れや駐車は、十分お気をつけください。',
+    park: [],
+    in1: '名簿でお知らせいただいた到着の時間に合わせて、お待ちしています。変わりそうなときは、お電話かメッセージでお知らせください。',
+    in2: '宿に着いたら、お電話ください。私たちがお迎えし、鍵と家の中をご案内します。',
+    keypadCap: '',
+    in3: 'チェックイン完了です。ごゆっくりお過ごしください。',
+    inNotes: ['迷ったときや遅れそうなときは、下のお問合せの番号までお電話ください。'],
+    wifiNote: '',
+    outSteps: ['ゴミは分けて、台所に置いてください。','使った食器や BBQ の道具は、洗ってもとの場所へ戻してください。','忘れ物がないかを確かめ、エアコンと照明を消して、玄関の鍵をかけてください。','鍵の返し方は、チェックインのときにお伝えします。これでチェックアウト完了です。'],
+    outNotes: ['チェックアウトは10:00です。'],
+    equip: [['tv','リビング','大きな窓とハンモック、テレビ（YouTube・Netflix など）、プロジェクターとスクリーン、エアコン'],
+            ['cup','キッチン','ガス3口のコンロ、冷凍冷蔵庫、電子レンジ、炊飯器、電気ケトル、食器、鍋やフライパンなどの調理道具'],
+            ['moon','寝室','2部屋（シングルベッド4台の部屋と、2台の部屋）'],
+            ['drop','水まわり','洗濯機と洗剤、お風呂、トイレ、洗面台、ドライヤー、アイロン'],
+            ['bag','アメニティ','バスタオル・フェイスタオル・歯ブラシ（人数分）、ボディソープ、シャンプー、コンディショナー'],
+            ['sun','そのほか','BBQ の道具、室内の自転車置き場と工具、仕事用のスペース、絵本とおもちゃ']],
+    gLead: 'ゴミは3つに分けて、台所に置いてお帰りください。',
+    garbage: [['fire','燃えるゴミ','まとめて袋に入れてください。'],['ring','ビン・缶','中を軽くすすいでいただけると助かります。'],['bottle','ペットボトル','中を軽くすすいでいただけると助かります。']],
+    gAfter: '使った食器や BBQ の道具は、洗ってからお帰りください。',
+    rules: [['nosmoke','禁煙','室内は禁煙です。屋外では吸えます。'],
+            ['pet','ペット不可','ペットとご一緒のご宿泊はお受けしていません。'],
+            ['mute','騒音（22:00〜）','となりは住宅です。22時からは、BBQ のときも大きな声をひかえてください。'],
+            ['towel','連泊のとき','連泊のあいだの掃除はありません。タオルは1人1セットです（洗濯機と洗剤があります）。'],
+            ['cam','防犯カメラ','建物の外まわりに防犯カメラがあります。']],
+    spotsTitle: '周辺おすすめスポット',
+    spotsLead: '宿のまわりと、少し足をのばして行ける所です。',
+    spotsMap: null,
+    spots: [['geo','宿のまわり','目の前の海で釣りや海水浴。干潮のときは、近くの浜でヤドカリやカニ探しも。',[['地図でひらく','向島町 尾道市']]],
+            ['compass','向島と尾道','高見山展望台（車で約10分）、尾道の商店街（約14分）、千光寺（約21分）。',[['地図でひらく','高見山展望台']]],
+            ['shop','お店','コンビニ（車で約4分）、スーパー（約7分）、24時間のスーパー（約8分）。',[['地図でひらく','向島 スーパー']]],
+            ['bridge','しまなみ海道','因島大橋（車で約7分）、耕三寺（約29分）。自転車は室内に置けます。',[['地図でひらく','因島大橋']]]],
+    contactMsg: 'わからないことや困ったことがあれば、お気軽にご連絡ください。',
+    emergency: '火災・救急 <b>119</b> ／ 警察 <b>110</b>（通報のあと、上の番号にもお知らせください）'
+  },
+  en: {
+    welcome: 'Thank you for choosing KAKUREGA. The Seto Inland Sea is right outside, and the whole house is yours. Everything you need for your stay is on this page.',
+    unlock: 'In-person check-in (we will welcome you)',
+    ciNote: '',
+    access: [['car','By car','About 25 min from Fukuyama-Nishi IC, or about 15 min from JR Onomichi Station.'],['train','By bus','2 min walk from the "Hoshio" stop of Onomichi Bus (no service on weekends).'],['cup','Food','There are no restaurants within walking distance. If you are not coming by car, please bring food with you.']],
+    parkLead: 'Parking for up to 2 cars. We will show you where to park at check-in.',
+    parkNote: 'We regret that we cannot accept responsibility for any accidents, damage or theft involving vehicles in the parking area. Please take extra care when parking.',
+    park: [],
+    in1: 'We will be ready for the arrival time you gave in the registration. If it changes, please call or message us.',
+    in2: 'When you arrive, please give us a call. We will meet you and show you the key and the house.',
+    keypadCap: '',
+    in3: 'You are checked in. Enjoy your stay.',
+    inNotes: ['If you get lost or are running late, please call the number under Contact.'],
+    wifiNote: '',
+    outSteps: ['Please sort the garbage and leave it in the kitchen.','Wash the dishes and any BBQ tools you used and put them back.','Check for belongings, turn off the air conditioner and lights, and lock the door.','We will explain how to return the key at check-in. That completes check-out.'],
+    outNotes: ['Check-out is 10:00.'],
+    equip: [['tv','Living room','Big windows and a hammock, TV (YouTube, Netflix etc.), projector and screen, air conditioning'],
+            ['cup','Kitchen','3-burner gas stove, fridge-freezer, microwave, rice cooker, kettle, tableware, pots, pans and cooking tools'],
+            ['moon','Bedrooms','2 rooms (one with 4 single beds, one with 2)'],
+            ['drop','Bath & laundry','Washing machine and detergent, bath, toilet, washbasin, hair dryer, iron'],
+            ['bag','Amenities','Bath and face towels and toothbrushes for each guest, body soap, shampoo, conditioner'],
+            ['sun','Also','BBQ equipment, indoor bike storage and tools, workspace, picture books and toys']],
+    gLead: 'Please sort garbage into three and leave it in the kitchen when you go.',
+    garbage: [['fire','Burnable','Please put it together in a bag.'],['ring','Bottles & cans','A quick rinse helps us a lot.'],['bottle','PET bottles','A quick rinse helps us a lot.']],
+    gAfter: 'Please wash the dishes and any BBQ tools before you leave.',
+    rules: [['nosmoke','No smoking indoors','Smoking is allowed outside.'],
+            ['pet','No pets','We are unable to accept pets.'],
+            ['mute','Quiet after 22:00','Neighbors live next door. Please keep voices down after 22:00, including during BBQ.'],
+            ['towel','Longer stays','No cleaning during multi-night stays; one towel set per guest (washer and detergent available).'],
+            ['cam','Security camera','There is a security camera outside the building.']],
+    spotsTitle: 'Around the area',
+    spotsLead: 'Around the house, and a little further afield.',
+    spotsMap: null,
+    spots: [['geo','Around the house','Fishing and swimming right in front. At low tide, look for hermit crabs on the nearby beach.',[['Open map','Mukaishima Onomichi']]],
+            ['compass','Mukaishima & Onomichi','Mt. Takami Observatory (10 min by car), Onomichi shopping street (14 min), Senkoji Temple (21 min).',[['Open map','Mt. Takami Observatory Mukaishima']]],
+            ['shop','Shops','Convenience store (4 min by car), supermarket (7 min), 24-hour supermarket (8 min).',[['Open map','supermarket Mukaishima']]],
+            ['bridge','Shimanami Kaido','Innoshima Bridge (7 min by car), Kosanji Temple (29 min). Bikes can be kept indoors.',[['Open map','Innoshima Bridge']]]],
+    contactMsg: 'If you have any questions or trouble, please feel free to contact us.',
+    emergency: 'Fire / ambulance <b>119</b> · Police <b>110</b> (after calling, please also let us know at the number above)'
+  }
+}};
+
+function setLang(l){
+  LANG = l; document.documentElement.lang = TL();
+  document.querySelectorAll('[data-ja]').forEach(e => e.textContent = e.dataset[TL()]);
+  document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
+  $('langBtn').textContent = (LANGS.find(x => x[0] === l) || LANGS[0])[2];
+  $('lang').classList.remove('open');
+  if (G) render();
+}
+function copyText(t, btn){
+  const lbl = btn.querySelector('span'), o = lbl.textContent;
+  const done = () => { lbl.textContent = L('コピーしました','Copied'); setTimeout(() => lbl.textContent = o, 1500); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => fallback());
+  else fallback();
+  function fallback(){ const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch(e){} a.remove(); }
+}
+// 写真：img/ に無ければ 茜ホームページの img/ を見る。どちらにも無ければ枠ごと隠す
+function wirePhotos(root){
+  root.querySelectorAll('img[data-f]').forEach(img => {
+    img.onerror = () => {
+      if (!img.dataset.tried){ img.dataset.tried = 1; img.src = '../../img/' + img.dataset.f; return; }
+      const box = img.closest('.fig') || img.closest('.photo'); if (box) box.classList.add('hide');
+    };
+  });
+}
+function render(){
+  const D = C[G.inn] || C.akane, X = D[TL()], PH = PHOTOS[G.inn] || PHOTOS.akane, A = G.inn !== 'kakurega' && G.sendPin !== false;
+  $('innName').textContent = L(G.innName, G.innEn);
+  $('place').textContent = G.place || 'Mukaishima, Onomichi';
+  $('when').textContent = md(G.ci) + ' — ' + md(G.co);
+  const addr = L(G.address, G.addressEn), tel = G.tel || '090-5423-4321', telIntl = '+81-' + tel.slice(1);
+  const hasWifi = G.wifi && (G.wifi.name || G.wifi.pass);
+  const meiboUrl = 'meibo.html?t=' + encodeURIComponent(T0);
+  // 目次と見出し：[id, 目次の名前, 見出し, 絵]
+  const secs = [['overview', L('基本情報','Overview'), L('基本情報','Overview'), 'info'],
+                ['access', L('アクセス','Access'), L('アクセス','Access'), 'pin'],
+                ['parking', L('駐車場','Parking'), L('駐車場','Parking'), 'park'],
+                ['checkin', L('チェックイン','Check-in'), L('チェックイン手順','Check-in steps'), 'key']];
+  if (hasWifi) secs.push(['wifi', 'Wi-Fi', L('Wi-Fi 情報','Wi-Fi'), 'wifi']);
+  secs.push(['checkout', L('チェックアウト','Check-out'), L('チェックアウト手順','Check-out steps'), 'out'],
+            ['facilities', L('設備・備品','Facilities'), L('設備・備品一覧','Facilities & amenities'), 'house'],
+            ['trash', L('ゴミについて','Garbage'), L('ゴミの処理・食器類','Garbage & dishes'), 'trash'],
+            ['rules', L('ハウスルール','House rules'), L('ハウスルール','House rules'), 'warn'],
+            ['spots', L('周辺スポット','Nearby spots'), X.spotsTitle, 'map'],
+            ['contact', L('お問合せ','Contact'), '', 'tel']);
+  secs.forEach(s => { const o = (X.heads || {})[s[0]]; if (o){ s[1] = o[0]; s[2] = o[1]; } });   // 宿ごとに目次と見出しの言葉を変えたいとき（茜は見本と同じ言葉）
+  const head = (id, badge) => { const s = secs.find(x => x[0] === id); return '<div class="section-head' + (badge ? ' time' : '') + '">' + I(s[3]) + '<h2>' + esc(s[2]) + '</h2>' + (badge ? '<span class="time-badge">' + esc(badge) + '</span>' : '') + '</div>'; };
+  const sec = (id, inner, badge) => '<section id="' + id + '">' + head(id, badge) + inner + '</section>';
+  const card = (icon, title, inner) => '<div class="rule"><div class="rule-title"><span class="badge-icon">' + (/^\d$/.test(icon) ? icon : I(icon)) + '</span>' + title + '</div>' + inner + '</div>';
+  const grid = cards => cards.length ? '<div class="rule-grid">' + cards.join('') + '</div>' : '';
+  const step = (n, inner) => '<div class="step"><div class="step-num">' + n + '</div><div class="step-body">' + inner + '</div></div>';
+  const notes = a => (a || []).map(x => '<div class="note">' + x + '</div>').join('');
+  const kv = rows => '<div class="kv-box">' + rows.map(r => '<div class="kv-row"><div class="kv-label">' + esc(r[0]) + '</div><div class="kv-value' + (r[2] ? ' mono' : '') + '">' + r[1] + '</div>' + (r[2] ? '<button type="button" class="btn-copy" data-c="' + esc(r[2]) + '">' + I('copy') + '<span>' + L('コピー','Copy') + '</span></button>' : '') + '</div>').join('') + '</div>';
+  let h = '';
+  // 名簿がまだの人へ
+  if (!G.meibo) h += '<div class="wait"><div class="t">' + L('はじめに、宿泊者名簿のご記入をお願いします','First, please complete the guest registration') + '</div><p>' + (A
+      ? L('名簿が届くと、このページに Wi-Fi が出ます。玄関の暗証番号は、ご到着の前日にお知らせします。','Once we receive it, the Wi-Fi details will appear here, and we will send your door code the day before you arrive.')
+      : L('名簿が届くと、このページに Wi-Fi が出ます。','Once we receive it, the Wi-Fi details will appear here.')) + '</p><a class="pill sm" href="' + meiboUrl + '">' + I('edit') + L('名簿を記入する','Register now') + '</a></div>';
+  // 目次
+  h += '<nav class="toc"><div class="toc-title">Contents</div><ul>' + secs.map(s => '<li><a href="#' + s[0] + '">' + I(s[3]) + esc(s[1]) + '</a></li>').join('') + '</ul></nav>';
+  // 01 基本情報
+  h += sec('overview', '<p class="lead">' + esc(X.welcome) + '</p>' + kv([
+       [L('定員','Capacity'), X.capFmt ? esc(X.capFmt.replace('{n}', G.cap || 7)) : esc(G.cap || (G.inn === 'kakurega' ? 6 : 7)) + L('名様',' guests')],
+       [L('チェックイン','Check-in'), esc(G.ciFrom) + (X.dash || '〜') + esc(G.ciTo) + esc(X.ciNote)],
+       [L('チェックアウト','Check-out'), X.coFmt ? esc(X.coFmt.replace('{t}', G.coTime)) : esc(G.coTime) + L('まで','')],
+       [L('開錠方法','Entry'), esc(X.unlock)],
+       [L('住所','Address'), esc(addr)]]));
+  // 02 アクセス
+  h += sec('access', '<a class="address-box" href="' + mapUrl(G.address) + '" target="_blank" rel="noopener"><div class="label">' + esc(X.addrLabel || L('所在地（タップで地図を開く）','Location (tap to open map)')) + '</div><div class="address-text">' + esc(addr) + '</div>'
+     + (G.mark ? '<div class="address-mark">' + L('目印：','Look for ') + esc(L(G.mark, G.markEn)) + '</div>' : '') + '</a>'
+     + '<div class="map-embed"><iframe src="' + mapEmbed(G.address) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="map"></iframe></div>'
+     + grid(X.access.map(a => card(a[0], esc(a[1]), '<p>' + esc(a[2]) + '</p>'))));
+  // 03 駐車場
+  const pp = (PH.park || []).filter(p => p[0]);
+  h += sec('parking', '<p class="lead">' + esc(X.parkLead) + '</p>'
+     + grid(X.park.map((p, i) => card(String(i + 1), esc(p[0]), '<p>' + p[1] + (p[2] ? ' <a class="mp" href="' + esc(href(p[2])) + '" target="_blank" rel="noopener">' + L('Googleマップで開く','Open in Google Maps') + '</a>' : '') + '</p>')))
+     + (pp.length ? '<div class="img-grid">' + (PH.park || []).map((p, i) => p[0] ? '<div class="fig"><div class="photo-label"><span class="letter">' + (i + 1) + '</span>' + esc(L(p[1], p[2])) + '</div>' + pic(p[0], p[3]) + '</div>' : '').join('') + '</div>' : '')
+     + (PH.parkWide ? '<div class="img-single fig">' + pic(PH.parkWide) + '</div>' : '')
+     + (X.parkNote ? notes([esc(X.parkNote)]) : ''));
+  // 04 チェックイン（1 事前の名簿 → 2 玄関の鍵 → 3 完了）
+  let s1 = '<p>' + X.in1 + '</p>', s2 = '<p>' + X.in2 + '</p>';
+  if (A) {
+    s1 += G.meibo ? '<div class="ok">' + L('✓ 名簿を受け取りました。','✓ We have received your registration.') + '</div>'
+                  : '<a class="pill sm" href="' + meiboUrl + '">' + I('edit') + L('名簿を記入する','Register now') + '</a>';
+    s2 += G.pin ? '<div class="code"><div class="k">' + L('玄関の暗証番号','DOOR CODE') + '</div><div class="num">' + esc(G.pin) + '</div><div class="s">' + L('ご一緒の方だけでお使いください','Please share only within your group') + '</div></div>'
+                : '<div class="note">' + (G.meibo ? (X.pinLater || L('※暗証番号は、ご到着の前日にお知らせします。このページにも出ます。','* We will send your door code the day before you arrive. It will also appear here.'))
+                                                  : (X.pinAfterMeibo || L('※暗証番号は、名簿が届いたあと、ご到着の前日にお知らせします。','* We will send your door code the day before you arrive, once your registration is complete.'))) + '</div>';
+    if (PH.keypad) s2 += '<div class="img-single fig">' + pic(PH.keypad, 'tall') + (X.keypadCap ? '<p class="cap">' + esc(X.keypadCap) + '</p>' : '') + '</div>';
+  }
+  const extra = TL() === 'ja' ? G.steps : (G.stepsEn && G.stepsEn.length ? G.stepsEn : G.steps);
+  if (extra && extra.length) s2 += '<div class="note"><b>' + L('くわしい入り方','Detailed directions') + '</b><br>' + extra.map(esc).join('<br>') + '</div>';
+  h += sec('checkin', step(1, s1) + step(2, s2) + step(3, '<p>' + X.in3 + '</p>' + notes(X.inNotes.map(esc))), esc(G.ciFrom) + '〜' + esc(G.ciTo));
+  // 05 Wi-Fi（名簿が届いた人だけ、GAS が返したときだけ）
+  if (hasWifi) h += sec('wifi', kv([[L('ネットワーク名（SSID）', X.ssidLabel || 'Network (SSID)'), esc(G.wifi.name), G.wifi.name], [L('パスワード','Password'), esc(G.wifi.pass), G.wifi.pass]])
+     + (X.wifiNote ? '<p class="wifi-note">' + esc(X.wifiNote) + '</p>' : ''));
+  // 06 チェックアウト
+  const os = X.outSteps;
+  h += sec('checkout', os.map((t, i) => step(i + 1, '<p>' + t + '</p>' + (i === os.length - 1 ? notes(X.outNotes) : ''))).join(''), '〜' + esc(G.coTime));
+  // 07 設備・備品
+  h += sec('facilities', (PH.equip ? '<div class="img-single room-box fig">' + pic(PH.equip, 'room') + '</div>' : '')
+     + grid(X.equip.map(e => card(e[0], esc(e[1]), '<p>' + e[2] + '</p>'))));
+  // 08 ゴミ
+  h += sec('trash', '<p class="lead">' + esc(X.gLead) + '</p>' + grid(X.garbage.map(g => card(g[0], esc(g[1]), '<p>' + esc(g[2]) + '</p>')))
+     + '<p style="margin-top:14px;font-size:14.5px">' + esc(X.gAfter) + '</p>');
+  // 09 ハウスルール
+  h += sec('rules', grid(X.rules.map(r => card(r[0], esc(r[1]), '<p>' + esc(r[2]) + '</p>'))));
+  // 10 周辺スポット
+  h += sec('spots', '<p class="lead">' + esc(X.spotsLead) + '</p>'
+     + (X.spotsMap ? '<div class="center" style="margin-top:22px"><a class="pill" href="' + esc(href(X.spotsMap[1])) + '" target="_blank" rel="noopener">' + I('map') + esc(X.spotsMap[0]) + '</a></div>' : '')
+     + grid(X.spots.map(s => card(s[0], esc(s[1]), (s[2] ? '<p>' + esc(s[2]) + '</p>' : '') + '<div class="links">' + s[3].map(l => '<a href="' + esc(href(l[1])) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>').join('') + '</div>'))));
+  // お問合せの帯
+  h += '<section class="contact" id="contact"><div class="label">' + esc(X.contactLabel || 'Contact / ' + L('お問合せ','Inquiries')) + '</div><div class="msg">' + esc(X.contactMsg) + '</div>'
+     + '<a class="tel" href="tel:' + esc(telIntl.replace(/-/g,'')) + '">' + esc(L(tel, telIntl)) + '</a>'
+     + '<div class="em">' + X.emergency + '</div></section>'
+     + '<footer class="bottom">' + esc(G.inn === 'kakurega' ? 'KAKUREGA' : 'Shimanami Akane') + ' · Thank you for your stay</footer>';
+  $('body').innerHTML = h;
+  wirePhotos($('body'));
+  $('body').querySelectorAll('button[data-c]').forEach(b => b.onclick = () => copyText(b.dataset.c, b));
+}
+async function start(){
+  $('langs').innerHTML = LANGS.map(x => '<button type="button" data-l="' + x[0] + '">' + x[1] + '</button>').join('');
+  document.querySelectorAll('#langs button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+  $('langBtn').onclick = e => { e.stopPropagation(); $('lang').classList.toggle('open'); };
+  document.addEventListener('click', () => $('lang').classList.remove('open'));
+  const img = $('heroImg'), ph = (PHOTOS[INN] || PHOTOS.akane).hero;
+  img.onerror = () => { if (!img.dataset.f){ img.dataset.f = 1; img.src = '../../img/' + ph; } else $('heroBox').classList.add('hide'); }; img.src = 'img/' + ph;
+  setLang(LANG);
+  if (!GAS_URL){   // 見本
+    $('preview').classList.remove('hide');
+    const A = INN === 'akane';
+    G = { ok:true, inn:INN, innName: A?'しまなみのお宿 茜':'KAKUREGA', innEn: A?'Shimanami Inn AKANE':'KAKUREGA', place:'Mukaishima, Onomichi', ci:'2027-01-10', co:'2027-01-11', meibo:true, lang:'ja',
+      cap: A?7:6, sendPin: A, ciFrom: A?'15:00':'14:00', ciTo:'20:00', coTime:'10:00', tel:'090-5423-4321',
+      address: A?'広島県尾道市向島町5579-8':'広島県尾道市向島町2387-4', addressEn: A?'5579-8 Mukaishima-cho, Onomichi, Hiroshima':'2387-4 Mukaishima-cho, Onomichi, Hiroshima',
+      mark: A?'紅いのれんと、格子の窓の黒い家':'「KAKUREGA」の看板と、家の前の赤い自動販売機', markEn: A?'a black house with a red noren curtain and lattice windows':'the "KAKUREGA" sign and a red vending machine in front',
+      steps: [], stepsEn: [], wifi:{ name:'(見本)', pass:'(見本)' }, pin: A ? '0000' : undefined };
+    if (q.get('meibo') === '0'){ G.meibo = false; G.wifi = null; G.pin = undefined; }   // 見本のときだけ：名簿がまだの人の見え方（Wi-Fi と番号は出ない）
+  } else {
+    try { G = await (await fetch(GAS_URL + '?a=guide&t=' + encodeURIComponent(T0))).json(); } catch(e){ G = null; }
+    if (!G || !G.ok || G.cancelled){ $('loading').classList.add('hide'); $('bad').classList.remove('hide'); G = null; return; }
+    if (!q.get('lang')) LANG = G.lang === 'en' ? 'en' : 'ja';
+  }
+  $('loading').classList.add('hide');
+  setLang(LANG);
+}
+start();
+</script>
+</body>
+</html>
