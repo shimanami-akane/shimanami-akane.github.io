@@ -145,7 +145,7 @@ p{margin:0}
     <div class="when" id="when"></div>
   </header>
   <div class="photo wide" id="heroBox"><img id="heroImg" alt=""></div>
-  <div class="preview hide" id="preview" data-ja="見本の表示です（まだつながっていません）。暗証番号と Wi-Fi は見本です。" data-en="Preview only — the door code and Wi-Fi shown are samples."></div>
+  <div class="preview hide" id="preview" data-ja="見本の表示です。お客様には、ご予約ごとの専用のリンクをお送りします。暗証番号と Wi-Fi は見本です。" data-en="Preview — guests receive their own link for each booking. The door code and Wi-Fi shown are samples."></div>
   <div id="loading" class="boxmsg" data-ja="読み込んでいます…" data-en="Loading…"></div>
   <div id="bad" class="boxmsg hide" data-ja="このページは開けませんでした。お送りしたメッセージのリンクから、もう一度開いてください。わからないときは 090-5423-4321 までご連絡ください。" data-en="We could not open this page. Please use the link in our message again, or call us at +81-90-5423-4321."></div>
   <div id="body"></div>
@@ -158,6 +158,7 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbzknUKPYitNxEPRVZcwKatP
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const T0 = q.get('t') || '';
+const PREVIEW = !GAS_URL || !T0;   // 12/13 合言葉なしで開いたときも見本の中身を出す
 const INN = (!GAS_URL && q.get('inn') === 'kakurega') ? 'kakurega' : INN0;   // 見本のときだけ ?inn=kakurega で切り替えて見られる
 const LANGS = [['ja','日本語','JA'],['en','EN','EN'],['ko','한국어','KO'],['zh','中文','ZH'],['tw','繁體中文','TW']];   // 韓国語・中国語は今は英語を出す
 let LANG = LANGS.some(x => x[0] === q.get('lang')) ? q.get('lang') : 'ja', G = null;
@@ -531,7 +532,7 @@ async function start(){
   const img = $('heroImg'), ph = (PHOTOS[INN] || PHOTOS.akane).hero;
   img.onerror = () => { if (!img.dataset.f){ img.dataset.f = 1; img.src = '../../img/' + ph; } else $('heroBox').classList.add('hide'); }; img.src = 'img/' + ph;
   setLang(LANG);
-  if (!GAS_URL){   // 見本
+  if (PREVIEW){   // 見本
     $('preview').classList.remove('hide');
     const A = INN === 'akane';
     G = { ok:true, inn:INN, innName: A?'しまなみのお宿 茜':'KAKUREGA', innEn: A?'Shimanami Inn AKANE':'KAKUREGA', place:'Mukaishima, Onomichi', ci:'2027-01-10', co:'2027-01-11', meibo:true, lang:'ja',

@@ -111,7 +111,7 @@ input[type=file]{font-size:14px;width:100%}
   </div>
 
   <div class="body">
-    <div class="preview hide" id="preview" data-ja="見本の表示です（まだつながっていません）。送っても届きません。" data-en="Preview only — not connected yet. Nothing will be sent."></div>
+    <div class="preview hide" id="preview" data-ja="見本の表示です。お客様には、ご予約ごとの専用のリンクをお送りします（このページからは送れません）。" data-en="Preview only — not connected yet. Nothing will be sent."></div>
     <div class="note" id="lawBox">
       <svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="7"/><path d="M8 7v4.5M8 4.6v.1" stroke-linecap="round"/></svg><span id="law"></span>
       <span class="lk" id="privLink" data-ja="個人情報の取り扱いについて" data-en="How we handle your personal data"></span>
@@ -196,16 +196,17 @@ input[type=file]{font-size:14px;width:100%}
         <label class="chk small fld"><input type="checkbox" id="parkOk"><span class="req" data-ja="となりのお宅の駐車場には決して入りません。駐車場の区切りを必ず確かめます。" data-en="I will never enter the neighbors' parking spaces, and will check the parking boundaries."></span></label>
       </div>
       <div id="bbqSec" class="fld hide">
-        <label class="f req" data-ja="BBQ セットを使いますか" data-en="Will you use the BBQ set?"></label>
-        <label class="chk"><input type="radio" name="bbq" value="no"><span data-ja="使わない" data-en="No"></span></label>
-        <label class="chk"><input type="radio" name="bbq" value="yes"><span data-ja="使う" data-en="Yes"></span></label>
+        <label class="f req" data-ja="バーベキューセットをご利用されますか？" data-en="Would you like to use the BBQ set?"></label>
+        <label class="chk"><input type="radio" name="bbq" value="no"><span data-ja="利用しない" data-en="No"></span></label>
+        <label class="chk"><input type="radio" name="bbq" value="yes"><span data-ja="利用する" data-en="Yes"></span></label>
         <div id="bbqBox" class="hide" style="margin-top:8px">
-          <p class="small" style="margin-bottom:8px" data-ja="使うときは、次の5つをお守りください（すべてにチェック）。" data-en="If you use it, please follow these 5 rules (check them all)."></p>
-          <label class="chk small"><input type="checkbox" class="bbqR"><span data-ja="決められた場所だけで行います" data-en="I will use it only in the designated area"></span></label>
-          <label class="chk small"><input type="checkbox" class="bbqR"><span data-ja="22時までに終え、まわりの方に聞こえる大きな声はひかえます" data-en="I will finish by 22:00 and keep voices down"></span></label>
-          <label class="chk small"><input type="checkbox" class="bbqR"><span data-ja="炭と火は、最後まで完全に消します" data-en="I will fully put out the charcoal and fire"></span></label>
-          <label class="chk small"><input type="checkbox" class="bbqR"><span data-ja="使った道具は洗って、もとの場所に戻します" data-en="I will wash the tools and put them back"></span></label>
-          <label class="chk small"><input type="checkbox" class="bbqR"><span data-ja="ゴミは分けて、決められた場所に出します" data-en="I will sort the garbage and leave it in the right place"></span></label>
+          <p class="small" style="margin-bottom:8px" data-ja="以下の注意事項を確認し、すべてにチェックを入れてください：" data-en="Please read and check all rules below:"></p>
+          <label class="chk small"><input type="checkbox" class="bbqR"><span data-ja="食材は各自ご用意ください" data-en="Please bring your own food and ingredients."></span></label>
+          <label class="chk small"><input type="checkbox" class="bbqR"><span data-ja="当施設のBBQセットはガス式グリルです。炭・着火剤は使用しません" data-en="Our BBQ set is a gas grill. Charcoal and firestarters are not used."></span></label>
+          <label class="chk small"><input type="checkbox" class="bbqR"><span data-ja="22:00以降は騒音ルールに従い、屋外での大声は禁止です" data-en="After 22:00, please follow the noise rules — no loud voices outdoors."></span></label>
+          <label class="chk small"><input type="checkbox" class="bbqR"><span data-ja="使用後はグリルを清掃してください" data-en="Please clean the grill after use."></span></label>
+          <label class="chk small"><input type="checkbox" class="bbqR"><span data-ja="ゴミは分別して所定の場所に捨ててください" data-en="Please sort your trash and put it in the designated place."></span></label>
+          <label class="chk small"><input type="checkbox" class="bbqR"><span data-ja="火気の取り扱いには十分ご注意ください" data-en="Please take great care when handling fire."></span></label>
         </div>
       </div>
 
@@ -293,14 +294,18 @@ const EXTRA = { akane: false, kakurega: false };
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const T0 = q.get('t') || '';
+const PREVIEW = !GAS_URL || !T0;   // 12/13 合言葉なしで開いたときも見本の中身を出す（送れない）
 const INN = (!GAS_URL && q.get('inn') === 'kakurega') ? 'kakurega' : INN0;   // 見本のときだけ ?inn=kakurega で切り替えて見られる
-const PHOTO = { akane: 'bed-gold.jpg', kakurega: 'bedroom-sea.jpg' };
+const PHOTO = { akane: 'bed-gold.jpg', kakurega: 'guide/hero.jpg' };   // 12/13 KAKUREGA はやますけさんの案内ページの写真
 // 言語ボタンは5つ。韓国語・中国語は今は英語を出す（訳すか消すかは本人が決める）
 const LANGS = [['ja','日本語','JA'],['en','EN','EN'],['ko','한국어','KO'],['zh','中文','ZH'],['tw','繁體中文','TW']];
 let LANG = LANGS.some(x => x[0] === q.get('lang')) ? q.get('lang') : 'ja', INFO = null;
 const TL = () => LANG === 'ja' ? 'ja' : 'en';
 const L = (ja, en) => TL() === 'ja' ? ja : en;
 const SHOW = () => !!EXTRA[INN];
+// 12/13 見本（やますけさんの KAKUREGA の名簿）には BBQ の問いがある。茜にはない
+const BBQ_ON = { akane: false, kakurega: true };
+const BBQ = () => !!BBQ_ON[INN];
 
 // 国籍（日本語の名前で表に書く）。見本の並び
 const COUNTRIES = [['日本','Japan'],['韓国','South Korea'],['台湾','Taiwan'],['香港','Hong Kong'],['中国','China'],['タイ','Thailand'],['シンガポール','Singapore'],
@@ -329,6 +334,22 @@ function setLang(l){
   document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
   $('langBtn').textContent = (LANGS.find(x => x[0] === l) || LANGS[0])[2];
   if (INFO) render();
+}
+// 12/13 KAKUREGA の騒音のお願いは、見本（やますけさんの KAKUREGA の名簿）と同じ文にする
+function noiseKakurega(){
+  const s = $('step1'), set = (el, ja, en) => { el.dataset.ja = ja; el.dataset.en = en; el.textContent = TL()==='ja' ? ja : en; };
+  set(s.querySelector('h6'), '騒音について — 非常に重要なお願い', 'A Note About Quiet Hours — Very Important');
+  const p = s.querySelector('p.s');
+  p.innerHTML = '<span></span><br><span class="m"></span><br><b></b>';
+  set(p.children[0], '夜遅くまでにぎやかに過ごされたい場合は、トラブル防止のため他施設をご検討ください。', 'If you plan to stay up late and be loud, please consider other accommodations.');
+  set(p.children[2], '※一般的な音量の会話であれば、夜間でも問題なくご利用いただけます。', '* Normal conversation volume is perfectly fine, even at night.');
+  set(p.children[4], '騒音禁止　22:00 〜 翌8:00', 'Quiet hours: 22:00 – 08:00');
+  const ul = s.querySelector('ul'); ul.innerHTML = '<li></li><li></li>';
+  set(ul.children[0], '音楽の音量にもご注意ください', 'Please keep music volume low');
+  set(ul.children[1], 'イベント・パーティー　不可', 'Parties / Events: Not Allowed');
+  set(s.querySelector('.evict'), '近隣や警察から苦情が入った場合、時間帯を問わず即時退去（返金なし）', 'If a complaint is filed by neighbors or police, you must leave immediately (no refund)');
+  set(s.querySelector('input[value="yes"]').nextElementSibling, '上記の騒音ルールを了承しました', 'I acknowledge and agree to the above noise rules');
+  set(s.querySelector('input[value="no"]').nextElementSibling, '了承できないのでキャンセルを検討する（予約時のキャンセル条件をご確認ください）', 'I cannot agree and am considering cancellation (please check the cancellation terms provided when you booked)');
 }
 function render(){
   $('innName').textContent = L(INFO.innName, INFO.innEn);
@@ -450,9 +471,9 @@ async function submitForm(ev){
   const pp = SHOW() && tr === '車' ? val('paidPark') : '';
   if (SHOW() && tr === '車' && !pp) return E('有料駐車場を使うか選んでください。','Please answer the paid parking question.');
   if (pp && pp !== '0' && !$('coinOk').checked) return E('有料駐車場の確認にチェックをお願いします。','Please tick the paid parking confirmation.');
-  const bbq = SHOW() ? radio('bbq') : '';
-  if (SHOW() && !bbq) return E('BBQ セットを使うか選んでください。','Please answer the BBQ question.');
-  if (bbq === 'yes' && [...document.querySelectorAll('.bbqR')].some(x => !x.checked)) return E('BBQ の5つのお約束すべてにチェックをお願いします。','Please tick all 5 BBQ rules.');
+  const bbq = BBQ() ? radio('bbq') : '';
+  if (BBQ() && !bbq) return E('BBQ セットを使うか選んでください。','Please answer the BBQ question.');
+  if (bbq === 'yes' && [...document.querySelectorAll('.bbqR')].some(x => !x.checked)) return E('BBQ の注意事項すべてにチェックをお願いします。','Please tick all the BBQ rules.');
   if (!val('emName') || !val('emTel')) return E('緊急連絡先のお名前と電話番号をご記入ください。','Please enter an emergency contact name and phone.');
   const body = { a:'meibo', t:T0, noise: radio('noise'), ciDate: val('ciDate'), ciTime: val('ciTime'), coDate: val('coDate'), coTime: val('coTime'),
     people: String(adults), kids: String(kids), beds: SHOW() && adults === 2 ? val('beds') : '', site: withOther('site', 'siteOther'), group: val('group'),
@@ -460,7 +481,7 @@ async function submitForm(ev){
     paidPark: pp, coinOk: $('coinOk').checked, bbq, bbqOk: bbq === 'yes',
     purpose: withOther('purpose', 'purposeOther'), before: val('before'), after: val('after'), emName: val('emName'), emTel: val('emTel'),
     ads: SHOW() ? radio('ads') : '', news: SHOW() ? radio('news') : '', guests };
-  if (!GAS_URL) return E('見本のため、まだ送れません（入力の確かめは通りました）。','This is a preview — sending is not connected yet (all checks passed).');
+  if (PREVIEW) return E('見本のため、まだ送れません（入力の確かめは通りました）。','This is a preview — sending is not connected yet (all checks passed).');
   $('send').disabled = true; $('step2').classList.add('hide'); $('sending').classList.remove('hide'); window.scrollTo(0, $('sending').offsetTop - 40);
   const fail = (ja, en) => { $('sending').classList.add('hide'); $('step2').classList.remove('hide'); $('send').disabled = false; E(ja, en); $('err').scrollIntoView({block:'center'}); };
   try {
@@ -481,7 +502,7 @@ async function start(){
   $('privLink').onclick = () => $('priv').classList.toggle('hide');
   const img = $('heroImg'); img.onerror = () => { if (!img.dataset.f){ img.dataset.f = 1; img.src = '../../img/' + PHOTO[INN]; } }; img.src = 'img/' + PHOTO[INN];
   setLang(LANG);
-  if (!GAS_URL){   // 見本
+  if (PREVIEW){   // 見本
     $('preview').classList.remove('hide');
     const A = INN === 'akane';
     INFO = { ok:true, inn:INN, innName: A?'しまなみのお宿　茜':'KAKUREGA', innEn: A?'Shimanami Inn AKANE':'KAKUREGA', law: A?'旅館業':'住宅宿泊事業',
@@ -494,7 +515,9 @@ async function start(){
   }
   $('loading').classList.add('hide');
   if (INFO.meibo) $('already').classList.remove('hide');
-  ['bbqSec', 'mailSec', 'paidBox'].forEach(id => $(id).classList.toggle('hide', !SHOW()));
+  ['mailSec', 'paidBox'].forEach(id => $(id).classList.toggle('hide', !SHOW()));
+  $('bbqSec').classList.toggle('hide', !BBQ());
+  if (INN === 'kakurega') noiseKakurega();
   fillSelects(); syncGuests();
   $('guideLink').href = 'annai.html?t=' + encodeURIComponent(T0);
   // 1段目：了承を選ぶと「次へ」が出る。了承できないを選ぶと、お断りの文が出る
