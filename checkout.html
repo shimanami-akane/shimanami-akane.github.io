@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>チェックアウト Check-out</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 2026-12-21 チェックアウトのページ。宿に貼るQRコードから開く。見た目は案内ページ（annai.html）・名簿ページとそろえた */
+:root{--ink:#141414;--text:#3b3b3b;--sub:#767676;--mute:#9a9a9a;--soft:#f7f6f3;--line:rgba(20,20,20,.12);--edge:rgba(20,20,20,.2);--red:#b8503f;--gold:#c9a14a}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans",system-ui,sans-serif;font-size:16px;line-height:1.9;color:var(--text);background:#fff;-webkit-font-smoothing:antialiased}
+.page{max-width:560px;margin:0 auto;padding:0 22px 72px}
+.lang{position:fixed;top:12px;right:14px;z-index:20}
+.lang>button{font-family:Inter,system-ui,sans-serif;font-size:11px;letter-spacing:.1em;color:var(--sub);background:rgba(255,255,255,.9);border:1px solid transparent;border-radius:999px;padding:5px 11px;line-height:1;cursor:pointer}
+.lang>button::after{content:" ▾";font-size:9px}
+.lang .menu{position:absolute;right:0;top:28px;display:none;flex-direction:column;gap:4px;padding:6px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:2px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.lang.open .menu{display:flex}
+.lang .menu button{font:inherit;font-size:12px;line-height:1;padding:10px 14px;border:0;border-radius:2px;background:#fff;color:var(--sub);cursor:pointer;white-space:nowrap;text-align:left}
+.lang .menu button.on{background:var(--ink);color:#fff}
+.hero{padding:76px 0 36px;text-align:center;line-height:1.6}
+.hero h1{font-family:Inter,"Noto Sans JP",system-ui,sans-serif;font-weight:300;font-size:clamp(26px,7vw,34px);letter-spacing:.1em;color:var(--ink);margin:0}
+.hero .sub{font-family:Inter,system-ui,sans-serif;font-weight:300;font-size:13px;letter-spacing:.3em;color:var(--sub);margin-top:12px;text-transform:uppercase}
+.hero .bar{width:28px;height:1px;background:var(--edge);margin:22px auto 0}
+.test{background:#fff4d6;border:1px solid #e9d18a;color:#6b5517;font-size:13px;padding:8px 12px;border-radius:2px;text-align:center;margin:0 0 20px}
+h2{font-size:20px;font-weight:400;letter-spacing:.08em;color:var(--ink);text-align:center;margin:8px 0 18px}
+.stars{display:flex;justify-content:center;gap:6px;margin:0 0 6px}
+.stars button{font-size:40px;line-height:1;background:none;border:0;padding:4px;color:#d9d6cf;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stars button.on{color:var(--gold)}
+.star-label{text-align:center;font-size:14px;color:var(--sub);min-height:1.9em;margin:0 0 24px}
+.box{background:var(--soft);border:1px solid var(--line);border-radius:2px;padding:16px 16px 14px;margin:0 0 24px}
+.box label{display:block;font-size:14px;color:var(--ink);margin:0 0 8px;line-height:1.7}
+.box .note{font-size:12.5px;color:var(--sub);margin:6px 0 0;line-height:1.7}
+textarea{width:100%;min-height:96px;font:inherit;font-size:16px;line-height:1.6;padding:10px;border:1px solid var(--edge);border-radius:2px;background:#fff;resize:vertical}
+.go{display:block;width:100%;font:inherit;font-size:18px;font-weight:500;letter-spacing:.06em;color:#fff;background:var(--ink);border:0;border-radius:6px;padding:18px 12px;cursor:pointer}
+.go:disabled{background:#c9c7c2;cursor:default}
+.hint{font-size:12.5px;color:var(--mute);text-align:center;margin:10px 0 0}
+.err{font-size:14px;color:var(--red);text-align:center;margin:14px 0 0;display:none}
+.done{text-align:center;display:none}
+.done .check{width:56px;height:56px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:26px;margin:4px auto 18px}
+.done p{margin:0 0 10px}
+.review{border-top:1px solid var(--line);margin:30px 0 0;padding:28px 0 0;display:none}
+.review p{font-size:15px;margin:0 0 16px}
+.rbtn{display:block;text-align:center;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--edge);border-radius:6px;padding:15px 12px;font-size:16px;margin:0 0 12px}
+.small{font-size:13px;color:var(--sub)}
+.tel{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="lang" id="lang"><button type="button" id="langBtn">JA</button><div class="menu" id="langs"></div></div>
+<div class="page">
+  <div class="hero">
+    <h1 id="innName"></h1>
+    <div class="sub">Check-out</div>
+    <div class="bar"></div>
+  </div>
+  <div class="test" id="testBar" style="display:none"></div>
+
+  <div id="form">
+    <h2 id="q"></h2>
+    <div class="stars" id="stars"></div>
+    <div class="star-label" id="starLabel"></div>
+    <div class="box" id="cbox" style="display:none">
+      <label for="comment" id="cLabel"></label>
+      <textarea id="comment" maxlength="300"></textarea>
+      <div class="note" id="cNote"></div>
+    </div>
+    <button class="go" id="go" type="button" disabled></button>
+    <div class="hint" id="hint"></div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="done" id="done">
+    <div class="check">✓</div>
+    <p id="thanks1" style="font-size:18px;color:var(--ink)"></p>
+    <p id="thanks2" class="small"></p>
+    <div class="review" id="review">
+      <p id="rText"></p>
+      <a class="rbtn" id="gBtn" target="_blank" rel="noopener"></a>
+      <p id="aText" class="small" style="display:none"></p>
+    </div>
+  </div>
+</div>
+<script>
+// ===== 宿ごとの決まり（このファイルの中で変えるのはここだけ） =====
+const INN = 'akane';                 // 'akane' か 'kakurega'
+const INN_NAME = 'しまなみのお宿 茜';
+const TEL = '090-5423-4321';
+// Googleマップのクチコミを書くページ（Googleの公式の形 search.google.com/local/writereview?placeid=…）
+const GOOGLE_REVIEW = 'https://search.google.com/local/writereview?placeid=ChIJu8NKJ60BUTURIZh-E00z5eA';
+// レビューのお願いを誰に出すか：'all' = 評価に関係なく全員（Googleのルールに沿う。おすすめ）／ 'five' = 5を付けた人だけ
+const REVIEW_FOR = 'all';
+// ===============================================================
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzknUKPYitNxEPRVZcwKatP22-Y7M-wB3ERWACHyh7GHlDhH88rlcDzyA2rkguewTVD/exec';
+const q = new URLSearchParams(location.search);
+const TEST = q.get('test') === '1';
+const LANGS = [['ja','日本語','JA'],['en','EN','EN'],['ko','한국어','KO'],['zh','中文','ZH'],['tw','繁體中文','TW']];
+const nav = (navigator.language || 'ja').toLowerCase();
+let LANG = LANGS.some(x => x[0] === q.get('lang')) ? q.get('lang')
+  : nav.startsWith('ja') ? 'ja' : nav.startsWith('ko') ? 'ko' : /^zh-(tw|hk|hant)/.test(nav) ? 'tw' : nav.startsWith('zh') ? 'zh' : 'en';
+let STARS = 0, SITE = '';
+const T = {
+  ja:{q:'宿はいかがでしたか？', s:['','とても不満','不満','ふつう','満足','とても満足'], low:'よろしければ、気になったことを教えてください。宿主にだけ届きます。', high:'よろしければ、ひとことどうぞ（なくても大丈夫です）。', cnote:'宿主の横山にだけ届きます。', go:'チェックアウトしました', pick:'まず星を選んでください', err:'うまく送れませんでした。もう一度押してください。続くときはお電話ください：', t1:'ご宿泊ありがとうございました。', t2:'チェックアウトを受け付けました。どうぞお気をつけてお帰りください。', r:'よろしければ、Googleマップに今回のご感想をお寄せください。これからのお客様の参考になります。', g:'Googleマップにクチコミを書く', a:'Airbnbでご予約の方には、Airbnbからレビューのお願いが届きます。そちらからもご感想をいただけるとうれしいです。', test:'これは試しのページです（予約には結びつけません）'},
+  en:{q:'How was your stay?', s:['','Very poor','Poor','OK','Good','Excellent'], low:'If you like, please tell us what could be better. Only the host will see this.', high:'Anything you would like to tell us? (optional)', cnote:'Only the host (Yokoyama) will see this.', go:"I've checked out", pick:'Please choose a star rating first', err:'Something went wrong. Please tap again. If it keeps failing, please call: ', t1:'Thank you for staying with us.', t2:'Your check-out has been received. Have a safe trip home.', r:'If you have a moment, we would appreciate a review on Google Maps. It helps future guests.', g:'Write a review on Google Maps', a:'If you booked on Airbnb, Airbnb will also send you a review request. We would be glad to hear from you there too.', test:'Test page (not linked to any booking)'},
+  ko:{q:'숙소는 어떠셨나요?', s:['','매우 불만','불만','보통','만족','매우 만족'], low:'괜찮으시다면 불편하셨던 점을 알려 주세요. 호스트에게만 전달됩니다.', high:'하고 싶은 말씀이 있으면 적어 주세요(선택).', cnote:'호스트(요코야마)에게만 전달됩니다.', go:'체크아웃했습니다', pick:'먼저 별점을 선택해 주세요', err:'전송되지 않았습니다. 다시 눌러 주세요. 계속 안 되면 전화 주세요: ', t1:'숙박해 주셔서 감사합니다.', t2:'체크아웃이 접수되었습니다. 조심히 돌아가세요.', r:'괜찮으시다면 Google 지도에 후기를 남겨 주세요. 다른 손님들께 도움이 됩니다.', g:'Google 지도에 후기 쓰기', a:'Airbnb로 예약하신 분께는 Airbnb에서도 후기 요청이 갑니다. 그곳에도 후기를 남겨 주시면 감사하겠습니다.', test:'테스트 페이지입니다'},
+  zh:{q:'这次住宿感觉如何？', s:['','非常不满意','不满意','一般','满意','非常满意'], low:'如果方便，请告诉我们哪里需要改进。仅房东可见。', high:'有什么想对我们说的吗？（可不填）', cnote:'仅房东（横山）可见。', go:'我已退房', pick:'请先选择星级', err:'发送失败，请再点一次。如仍无法发送，请致电：', t1:'感谢您的入住。', t2:'已收到您的退房。祝您一路平安。', r:'如果方便，欢迎在Google地图上留下您的评价，可供其他客人参考。', g:'在Google地图上写评价', a:'通过Airbnb预订的客人也会收到Airbnb的评价邀请，欢迎在那里留下评价。', test:'测试页面'},
+  tw:{q:'這次住宿感覺如何？', s:['','非常不滿意','不滿意','普通','滿意','非常滿意'], low:'方便的話，請告訴我們哪裡需要改進。僅房東可見。', high:'有什麼想對我們說的嗎？（可不填）', cnote:'僅房東（橫山）可見。', go:'我已退房', pick:'請先選擇星級', err:'傳送失敗，請再按一次。如仍無法傳送，請來電：', t1:'感謝您的入住。', t2:'已收到您的退房。祝您一路平安。', r:'方便的話，歡迎在Google地圖上留下您的評價，可供其他旅客參考。', g:'在Google地圖上寫評價', a:'透過Airbnb預訂的旅客也會收到Airbnb的評價邀請，歡迎在那裡留下評價。', test:'測試頁面'}
+};
+const $ = id => document.getElementById(id);
+const L = () => T[LANG] || T.en;
+function draw(){
+  const t = L();
+  document.documentElement.lang = LANG === 'tw' ? 'zh-Hant' : LANG === 'zh' ? 'zh-Hans' : LANG;
+  $('langBtn').textContent = (LANGS.find(x => x[0] === LANG) || LANGS[0])[2];
+  document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
+  $('innName').textContent = INN_NAME;
+  $('testBar').textContent = t.test; $('testBar').style.display = TEST ? 'block' : 'none';
+  $('q').textContent = t.q;
+  $('stars').innerHTML = [1,2,3,4,5].map(n => '<button type="button" aria-label="' + n + '" data-n="' + n + '" class="' + (n <= STARS ? 'on' : '') + '">★</button>').join('');
+  document.querySelectorAll('#stars button').forEach(b => b.onclick = () => { STARS = +b.dataset.n; draw(); });
+  $('starLabel').textContent = STARS ? STARS + ' – ' + t.s[STARS] : '';
+  $('cbox').style.display = STARS ? 'block' : 'none';
+  $('cLabel').textContent = STARS && STARS <= 4 ? t.low : t.high;
+  $('cNote').textContent = t.cnote;
+  $('go').textContent = t.go; $('go').disabled = !STARS;
+  $('hint').textContent = STARS ? '' : t.pick;
+  $('thanks1').textContent = t.t1; $('thanks2').textContent = t.t2;
+  $('rText').textContent = t.r; $('gBtn').textContent = t.g; $('gBtn').href = GOOGLE_REVIEW;
+  $('aText').textContent = t.a; $('aText').style.display = SITE === 'Airbnb' ? 'block' : 'none';
+}
+async function send(){
+  $('go').disabled = true; $('err').style.display = 'none';
+  const body = { a:'checkout', inn:INN, stars:STARS, comment:$('comment').value.slice(0,300), lang:LANG, test:TEST };
+  try {
+    const r = await (await fetch(GAS_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body) })).json();
+    if (!r || !r.ok) throw new Error((r && r.error) || 'ng');
+    SITE = r.site || '';
+    $('form').style.display = 'none'; $('done').style.display = 'block';
+    $('review').style.display = (REVIEW_FOR === 'all' || STARS === 5) ? 'block' : 'none';
+    draw(); window.scrollTo(0, 0);
+  } catch(e) {
+    $('err').innerHTML = ''; $('err').append(L().err);
+    const a = document.createElement('a'); a.className = 'tel'; a.href = 'tel:' + TEL.replace(/-/g,''); a.textContent = TEL; $('err').append(a);
+    $('err').style.display = 'block'; $('go').disabled = false;
+  }
+}
+$('langs').innerHTML = LANGS.map(x => '<button type="button" data-l="' + x[0] + '">' + x[1] + '</button>').join('');
+document.querySelectorAll('#langs button').forEach(b => b.onclick = () => { LANG = b.dataset.l; $('lang').classList.remove('open'); draw(); });
+$('langBtn').onclick = () => $('lang').classList.toggle('open');
+$('go').onclick = send;
+draw();
+</script>
+</body>
+</html>
