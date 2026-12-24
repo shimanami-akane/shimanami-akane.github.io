@@ -377,7 +377,7 @@ function render(){
   });
   $('thanksMsg').textContent = INFO.sendPin
     ? L('名簿を受け取りました。玄関の暗証番号は、ご到着の前日にお知らせします。','We have received your registration. We will send your door code the day before you arrive.')
-    : L('名簿を受け取りました。チェックインのときは、私たちがお迎えします。','We have received your registration. We will welcome you in person at check-in.');
+    : L('名簿を受け取りました。チェックインはセルフチェックインです。','We have received your registration. Check-in is self check-in.');
 }
 function filterNat(c){
   const k = c.querySelector('.natQ').value.trim().toLowerCase();
