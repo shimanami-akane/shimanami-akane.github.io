@@ -248,8 +248,8 @@ akane: {
            ['2・3台目：半田駐車場（無料・徒歩1分・高さ制限なし）','宿から徒歩1分の平面駐車場です。<b>8番</b>と<b>11番</b>にお停めください。住所：広島県尾道市向島町富浜5579-4。','https://maps.app.goo.gl/9S5t1Bpzehv555AdA']],
     in1: 'ご到着までに、お泊まりになる<b>全員分の宿泊者名簿</b>をウェブでご入力ください。名簿が届くまでは、暗証番号をお送りできません。',
     in2: '玄関入口のスマートロックで開錠します。暗証番号を入力したあと、最後に<b>右下のボタン</b>を押してください。',
-    pinLater: '※スマートロックの暗証番号は、宿泊者名簿のご記入が済んだ方に、ご宿泊日の前日にメッセージでお送りします。',
-    pinAfterMeibo: '※スマートロックの暗証番号は、宿泊者名簿のご記入が済んだあと、ご宿泊日の前日にメッセージでお送りします。名簿がまだの方にはお送りできませんので、お早めにご記入ください。',
+    pinLater: '※スマートロックの暗証番号は、宿泊者名簿のご記入が済んだ方に、ご宿泊日の2日前にメッセージでお送りします。',
+    pinAfterMeibo: '※スマートロックの暗証番号は、宿泊者名簿のご記入が済んだあと、ご宿泊日の2日前にメッセージでお送りします。名簿がまだの方にはお送りできませんので、お早めにご記入ください。',
     keypadCap: '玄関のテンキーです。数字を押したあと、右下の解錠マーク（🔓）を押すと開きます。左下の施錠マーク（🔒）は外出時の施錠用です。',
     in3: 'チェックイン完了です！ごゆっくりお過ごしください。',
     inNotes: ['玄関はオートロックではありません。滞在中は同じ暗証番号を何度でもご利用いただけます。万一開錠できない場合は、下記の緊急連絡先までメッセージをお送りください。'],
@@ -292,8 +292,8 @@ akane: {
            ['Cars 2–3: Handa parking lot (free, 1-min walk, no height limit)','A 1-minute walk from the house. Please use spaces <b>No. 8</b> and <b>No. 11</b>. Address: 5579-4 Tomihama, Mukaishima-cho, Onomichi.','https://maps.app.goo.gl/9S5t1Bpzehv555AdA']],
     in1: 'Before you arrive, please complete the <b>online guest registration for everyone</b> staying. We can only send the door code once it is complete.',
     in2: 'Unlock the smart lock at the front entrance. Enter the PIN code, then press the <b>bottom-right button</b> to finish.',
-    pinLater: 'The smart lock PIN code is sent by message on the day before your stay, to guests who have completed the guest registration.',
-    pinAfterMeibo: 'The smart lock PIN code is sent by message on the day before your stay, after you complete the guest registration. We cannot send it until the registration is done, so please fill it in early.',
+    pinLater: 'The smart lock PIN code is sent by message two days before your stay, to guests who have completed the guest registration.',
+    pinAfterMeibo: 'The smart lock PIN code is sent by message two days before your stay, after you complete the guest registration. We cannot send it until the registration is done, so please fill it in early.',
     keypadCap: 'This is the keypad at the entrance. Enter the digits, then press the unlock icon (🔓) at the bottom right. The lock icon (🔒) at the bottom left is for locking when you go out.',
     in3: "That's it — check-in complete! Enjoy your stay.",
     inNotes: ['The door does not lock automatically. You can use the same PIN as many times as you like during your stay. If you cannot unlock the door, please message the emergency contact below.'],
@@ -461,7 +461,7 @@ function render(){
   let h = '';
   // 名簿がまだの人へ
   if (!G.meibo) h += '<div class="wait"><div class="t">' + L('はじめに、宿泊者名簿のご記入をお願いします','First, please complete the guest registration') + '</div><p>' + (A
-      ? L('名簿が届くと、このページに Wi-Fi が出ます。玄関の暗証番号は、ご到着の前日にお知らせします。','Once we receive it, the Wi-Fi details will appear here, and we will send your door code the day before you arrive.')
+      ? L('名簿が届くと、このページに Wi-Fi が出ます。玄関の暗証番号は、ご到着の2日前にお知らせします。','Once we receive it, the Wi-Fi details will appear here, and we will send your door code two days before you arrive.')
       : L('名簿が届くと、このページに Wi-Fi が出ます。','Once we receive it, the Wi-Fi details will appear here.')) + '</p><a class="pill sm" href="' + meiboUrl + '">' + I('edit') + L('名簿を記入する','Register now') + '</a></div>';
   // 目次
   h += '<nav class="toc"><div class="toc-title">Contents</div><ul>' + secs.map(s => '<li><a href="#' + s[0] + '">' + I(s[3]) + esc(s[1]) + '</a></li>').join('') + '</ul></nav>';
@@ -490,8 +490,8 @@ function render(){
     s1 += G.meibo ? '<div class="ok">' + L('✓ 名簿を受け取りました。','✓ We have received your registration.') + '</div>'
                   : '<a class="pill sm" href="' + meiboUrl + '">' + I('edit') + L('名簿を記入する','Register now') + '</a>';
     s2 += G.pin ? '<div class="code"><div class="k">' + L('玄関の暗証番号','DOOR CODE') + '</div><div class="num">' + esc(G.pin) + '</div><div class="s">' + L('ご一緒の方だけでお使いください','Please share only within your group') + '</div></div>'
-                : '<div class="note">' + (G.meibo ? (X.pinLater || L('※暗証番号は、ご到着の前日にお知らせします。このページにも出ます。','* We will send your door code the day before you arrive. It will also appear here.'))
-                                                  : (X.pinAfterMeibo || L('※暗証番号は、名簿が届いたあと、ご到着の前日にお知らせします。','* We will send your door code the day before you arrive, once your registration is complete.'))) + '</div>';
+                : '<div class="note">' + (G.meibo ? (X.pinLater || L('※暗証番号は、ご到着の2日前にお知らせします。このページにも出ます。','* We will send your door code two days before you arrive. It will also appear here.'))
+                                                  : (X.pinAfterMeibo || L('※暗証番号は、名簿が届いたあと、ご到着の2日前にお知らせします。','* We will send your door code two days before you arrive, once your registration is complete.'))) + '</div>';
     if (PH.keypad) s2 += '<div class="img-single fig">' + pic(PH.keypad, 'tall') + (X.keypadCap ? '<p class="cap">' + esc(X.keypadCap) + '</p>' : '') + '</div>';
   }
   const extra = TL() === 'ja' ? G.steps : (G.stepsEn && G.stepsEn.length ? G.stepsEn : G.steps);
